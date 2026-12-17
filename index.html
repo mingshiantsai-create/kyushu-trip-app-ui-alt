@@ -101,6 +101,15 @@ details.cus summary{font-weight:800;color:#b2402d;cursor:pointer}
 [hidden]{display:none!important}
 @media (max-width:370px){.bar h1{font-size:13.5px}.tb{padding:5px 6px;font-size:11.5px}}
 @media (min-width:900px){#mapc{height:60vh}}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1500;background:rgba(255,253,249,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.tabbar .in{max-width:680px;margin:0 auto;display:flex;gap:2px}
+.tabbar button{flex:1;border:0;background:none;color:var(--mut);font-size:11.5px;font-weight:700;padding:5px 0 4px;border-radius:12px;line-height:1.2}
+.tabbar button .ic{display:block;font-size:19px;line-height:1.25}
+.tabbar button.on{color:var(--coral);background:#fdeee9}
+#v1frame{position:fixed;left:0;right:0;top:0;bottom:calc(56px + env(safe-area-inset-bottom));width:100%;height:calc(100% - 56px - env(safe-area-inset-bottom));height:calc(100dvh - 56px - env(safe-area-inset-bottom));border:0;z-index:1200;background:var(--bg)}
+.wrap{padding-bottom:150px}
+.toast{bottom:84px}
 </style></head><body>
 <header>
   <div class="bar"><h1>九州 9 日自駕</h1><a class="v1" href="v1/">舊版 v1 ↗</a><span class="sp"></span>
@@ -118,6 +127,8 @@ details.cus summary{font-weight:800;color:#b2402d;cursor:pointer}
     <div class="nocoord" id="nocoord"></div>
   </section>
 </main>
+<iframe id="v1frame" title="原版分頁" hidden></iframe>
+<nav class="tabbar" id="tabbar" aria-label="主選單"><div class="in"><button type="button" data-tab="首頁"><span class="ic">🏠</span>首頁</button><button type="button" data-tab="行程"><span class="ic">🗓️</span>行程</button><button type="button" data-tab="地圖"><span class="ic">🗺️</span>地圖</button><button type="button" data-tab="購物"><span class="ic">🛍️</span>購物</button><button type="button" data-tab="預訂"><span class="ic">🎫</span>預訂</button></div></nav>
 <div class="ov" id="ov"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sh-h"><div class="grab"></div><div class="t"><span id="shT"></span><button type="button" id="shX" aria-label="關閉">✕</button></div><div class="chips" id="chips"></div></div><div class="sh-b" id="shB"></div></div>
 <div class="toast" id="toast"></div>
@@ -365,5 +376,34 @@ $('shareBtn').onclick = async () => {
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
 render();
+
+// ===== 原版底部選單：首頁／行程／地圖／購物／預訂 =====
+let TAB = '行程';
+const V1PAGES = ['首頁','購物','預訂'];
+function hideV1Bar(doc){ if(!doc.getElementById('kv2-hide')){ const st=doc.createElement('style'); st.id='kv2-hide'; st.textContent='footer.tabbar{display:none!important}'; doc.head.appendChild(st); } }
+function v1Click(doc, page, tries){
+  const b=[...doc.querySelectorAll('footer.tabbar button')].find(x=>x.dataset.page===page);
+  if(b){ b.click(); hideV1Bar(doc); try{ doc.defaultView.scrollTo(0,0); }catch(e){} return; }
+  if(tries>0) setTimeout(()=>v1Click(doc,page,tries-1),150);
+}
+function showV1(page){
+  const f=$('v1frame'); f.hidden=false;
+  const go=()=>{ try{ const doc=f.contentDocument; v1Click(doc,page,40); if(!doc.__kv2obs){ doc.__kv2obs=new MutationObserver(()=>hideV1Bar(doc)); doc.__kv2obs.observe(doc.body,{childList:true,subtree:true}); } }catch(e){} };
+  if(!f.getAttribute('src')){ f.addEventListener('load',()=>{ f.__loaded=true; f.__go && f.__go(); }); f.__go=go; f.src='v1/'; }
+  else if(f.__loaded) go(); else f.__go=go;
+}
+function setTab(t){
+  TAB=t;
+  document.querySelectorAll('#tabbar button').forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); });
+  if(V1PAGES.includes(t)){ showV1(t); return; }
+  $('v1frame').hidden=true;
+  view = t==='地圖' ? 'map' : 'list'; sel=null; render(); window.scrollTo({top:0});
+}
+$('tabbar').addEventListener('click', e=>{ const b=e.target.closest('button[data-tab]'); if(b) setTab(b.dataset.tab); });
+const __origViewClick = $('viewBtn').onclick;
+$('viewBtn').onclick = ()=>{ setTab(view==='map' ? '行程' : '地圖'); };
+const __origRender = render;
+render = function(){ __origRender(); if(TAB==='行程'||TAB==='地圖'){ const want = view==='map' ? '地圖' : '行程'; if(TAB!==want){ TAB=want; document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB)); } } };
+setTab(view==='map' ? '地圖' : '行程');
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update && r.update()).catch(() => {}));
 </script></body></html>
