@@ -50,7 +50,7 @@ h1{font-size:26px;line-height:1.25;margin:0 0 10px}
 .stay{margin-top:8px;font-size:13px;color:var(--muted)}
 h2{font-size:18px;margin:18px 0 10px}
 .hero{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px}
-.hero img{width:100%;height:190px;object-fit:cover;display:block;background:#efe6da}
+.hero img{width:100%;height:100%;object-fit:cover;display:block;background:#efe6da}
 .hero .body{padding:14px 16px 16px}
 .hero h3{margin:6px 0 6px;font-size:22px;line-height:1.3}
 .hero p{margin:0 0 8px;color:#4e4740;line-height:1.55;font-size:14.5px}
@@ -81,7 +81,6 @@ h2{font-size:18px;margin:18px 0 10px}
 .alt .links{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px;font-size:13px}
 .note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:16px}
 @media (min-width:800px){
-  .hero img{height:240px}
   h1{font-size:32px}
   .days{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));overflow:visible}
   .days button{min-width:0}
@@ -132,6 +131,28 @@ h2{font-size:18px;margin:18px 0 10px}
   .thumb{width:150px}
   .sheet .panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:90vh;border-radius:22px}
 }
+
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.car{position:relative;overflow:hidden;background:#efe6da}
+.car .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;height:100%}
+.car .track::-webkit-scrollbar{display:none}
+.car .slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;height:100%}
+.car .slide img{width:100%;height:100%;object-fit:cover;display:block}
+.car .pg{position:absolute;top:8px;right:8px;background:rgba(42,38,34,.7);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;pointer-events:none}
+.car .dots{position:absolute;left:0;right:0;bottom:7px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.car .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 2px rgba(0,0,0,.4)}
+.car .dots i.on{background:#fff;width:14px;border-radius:4px}
+.car .nav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#2a2622;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2);padding:0}
+.car .nav.prev{left:8px}.car .nav.next{right:8px}
+.car .nav[disabled]{opacity:.35}
+.car .cap{position:absolute;left:8px;top:8px;background:rgba(42,38,34,.7);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px}
+.hero .car{aspect-ratio:16/10}
+.alt{display:block;padding:0;overflow:hidden}
+.alt .car{aspect-ratio:16/10}
+.alt .txt{padding:11px 14px 12px}
+.alt .car .nav{width:30px;height:30px}
+.added .row .thumb{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:0 0 44px}
+.added .row .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -167,38 +188,38 @@ const DAYS = [
     ]},
   {d:2, date:'1/17', wd:'日', title:'太宰府 → 柳川', route:'機場取車 → 太宰府天滿宮 → 九州國立博物館 → 沿途休息 → 龜之井柳川', drive:'已知路段皆 ≤ 1.5 小時（機場→太宰府約 21 分）', stay:'龜之井柳川',
     heroes:[
-      {name:'太宰府天滿宮・表參道', line:'停一次車，逛天滿宮與表參道。', img:'../assets/dazaifu-tenmangu.jpg', credit:'太宰府天滿宮官方網站', href:'https://www.dazaifutenmangu.or.jp/', meta:['上午','親子可逛','室外為主'], q:'太宰府天満宮'},
-      {name:'九州國立博物館', line:'從天滿宮步行可到，適合接著看展。', img:'../assets/kyuhaku.jpg', credit:'九州國立博物館官方網站', href:'https://www.kyuhaku.jp/', meta:['下午','天滿宮步行可到','室內'], q:'九州国立博物館'}
+      {name:'太宰府天滿宮・表參道', line:'停一次車，逛天滿宮與表參道。', img:'../assets/dazaifu-tenmangu.jpg', imgs:['../assets/dazaifu-tenmangu.jpg','img/dazaifu-2.jpg','img/dazaifu-3.jpg'], credit:'太宰府天滿宮官方網站', href:'https://www.dazaifutenmangu.or.jp/', meta:['上午','親子可逛','室外為主'], q:'太宰府天満宮'},
+      {name:'九州國立博物館', line:'從天滿宮步行可到，適合接著看展。', img:'../assets/kyuhaku.jpg', imgs:['../assets/kyuhaku.jpg','img/kyuhaku-2.jpg','img/kyuhaku-3.jpg'], credit:'九州國立博物館官方網站', href:'https://www.kyuhaku.jp/', meta:['下午','天滿宮步行可到','室內'], q:'九州国立博物館'}
     ]},
   {d:3, date:'1/18', wd:'一', title:'柳川 → 武雄 → 嬉野', route:'龜之井退房 → 武雄市圖書館 → かま蔵 → 樓門與大楠 → 平川屋、旅書店 → 道の駅まるく → ホテル桜 嬉野', drive:'柳川→圖書館約 53 分；其餘短程皆遠低於 1.5 小時', stay:'ホテル桜 嬉野',
     heroes:[
-      {name:'武雄市圖書館', line:'退房後第一站，室內好逛、停車免費。週一圖書館開館。', img:'../assets/rain-takeolib.jpg', credit:'既有行程照片', href:'', meta:['上午','約 53 分自柳川','室內'], q:'武雄市図書館'},
-      {name:'武雄溫泉樓門', line:'午餐後看樓門，再走到武雄神社大楠。', img:'../assets/day-3.jpg', credit:'Viy4092，Wikimedia Commons，CC BY-SA 4.0', href:'https://commons.wikimedia.org/wiki/File:Takeo_Onsen_Romon_20230510.jpg', meta:['下午','圖書館一帶約 2–3 分'], q:'武雄温泉 楼門'}
+      {name:'武雄市圖書館', line:'退房後第一站，室內好逛、停車免費。週一圖書館開館。', img:'../assets/rain-takeolib.jpg', imgs:['../assets/rain-takeolib.jpg','img/takeolib-2.jpg'], credit:'既有行程照片', href:'', meta:['上午','約 53 分自柳川','室內'], q:'武雄市図書館'},
+      {name:'武雄溫泉樓門', line:'午餐後看樓門，再走到武雄神社大楠。', img:'../assets/day-3.jpg', imgs:['../assets/day-3.jpg','img/romon-2.jpg','img/romon-3.jpg'], credit:'Viy4092，Wikimedia Commons，CC BY-SA 4.0', href:'https://commons.wikimedia.org/wiki/File:Takeo_Onsen_Romon_20230510.jpg', meta:['下午','圖書館一帶約 2–3 分'], q:'武雄温泉 楼門'}
     ]},
   {d:4, date:'1/19', wd:'二', title:'嬉野 → 有田 → 豪斯登堡', route:'嬉野 → 九州陶瓷文化館 → 有田銘品館／ギャラリー有田 → Arita Será 或艸窯 → 日航豪斯登堡', drive:'嬉野→陶瓷文化館約 27 分；有田到飯店約 28–32 分', stay:'日航豪斯登堡',
     heroes:[
-      {name:'佐賀縣立九州陶瓷文化館', line:'有田的陶瓷館，室內參觀。', img:'../assets/rain-ceramic.jpg', credit:'Pekachu，Wikimedia Commons，CC BY-SA 4.0', href:'https://commons.wikimedia.org/wiki/File:Kyushu_Ceramic_Museum_front.JPG', meta:['上午','嬉野出發約 27 分','室內'], q:'佐賀県立九州陶磁文化館'},
+      {name:'佐賀縣立九州陶瓷文化館', line:'有田的陶瓷館，室內參觀。', img:'../assets/rain-ceramic.jpg', imgs:['../assets/rain-ceramic.jpg','img/ceramic-2.jpg'], credit:'Pekachu，Wikimedia Commons，CC BY-SA 4.0', href:'https://commons.wikimedia.org/wiki/File:Kyushu_Ceramic_Museum_front.JPG', meta:['上午','嬉野出發約 27 分','室內'], q:'佐賀県立九州陶磁文化館'},
       {name:'Arita Será（アリタセラ）', line:'下午買瓷器；也可改艸窯 DIY，二選一。', img:'../assets/place-sera.jpg', credit:'アリタセラ公式サイト', href:'https://www.arita.gr.jp/', meta:['下午','有田站附近','購物'], q:'アリタセラ'}
     ],
     extra:'佐賀牛午餐可排季楽（僅這天與 1/22 竜馬）。吉卜力展是可選順路，須自行先買日時指定券。'},
   {d:5, date:'1/20', wd:'三', title:'豪斯登堡', route:'全天豪斯登堡 → 日航豪斯登堡', drive:'園區內活動，不另排長途移動', stay:'日航豪斯登堡',
     heroes:[
-      {name:'豪斯登堡', line:'住園區日航，可以整天遊園，晚上再看燈飾。', img:'../assets/day-5.jpg', credit:'663highland，Wikimedia Commons，CC BY 2.5', href:'https://commons.wikimedia.org/wiki/File:200320_Huis_Ten_Bosch_Sasebo_Nagasaki_pref_Japan04s3.jpg', meta:['全天','親子','室內外都有'], q:'ハウステンボス'}
+      {name:'豪斯登堡', line:'住園區日航，可以整天遊園，晚上再看燈飾。', img:'../assets/day-5.jpg', imgs:['../assets/day-5.jpg','img/htb-2.jpg','img/htb-3.jpg'], credit:'663highland，Wikimedia Commons，CC BY 2.5', href:'https://commons.wikimedia.org/wiki/File:200320_Huis_Ten_Bosch_Sasebo_Nagasaki_pref_Japan04s3.jpg', meta:['全天','親子','室內外都有'], q:'ハウステンボス'}
     ]},
   {d:6, date:'1/21', wd:'四', title:'豪斯登堡 → 小倉', route:'日航豪斯登堡 → 小倉城 → 魚町銀天街 → 皿倉山夜景 → 樂天小倉站前', drive:'豪斯登堡→小倉約 144 分，超過 1.5 小時，一定要中途休息', stay:'樂天小倉站前',
     heroes:[
-      {name:'小倉城', line:'到小倉後的主景點，離站前飯店近。', img:'../assets/rain-kokura.jpg', credit:'Stjepko Krehula，Wikimedia Commons，CC BY 4.0', href:'https://commons.wikimedia.org/wiki/File:Kokura_Castle_2024-09-04.jpg', meta:['下午','長途後再逛'], q:'小倉城'},
-      {name:'皿倉山夜景', line:'傍晚可上山看夜景，再回站前飯店。', img:'../assets/place-sarakura.jpg', credit:'既有行程照片', href:'', meta:['晚上','回飯店約 16 分'], q:'皿倉山 山上駅'}
+      {name:'小倉城', line:'到小倉後的主景點，離站前飯店近。', img:'../assets/rain-kokura.jpg', imgs:['../assets/rain-kokura.jpg','img/kokura-2.jpg','img/kokura-3.jpg'], credit:'Stjepko Krehula，Wikimedia Commons，CC BY 4.0', href:'https://commons.wikimedia.org/wiki/File:Kokura_Castle_2024-09-04.jpg', meta:['下午','長途後再逛'], q:'小倉城'},
+      {name:'皿倉山夜景', line:'傍晚可上山看夜景，再回站前飯店。', img:'../assets/place-sarakura.jpg', imgs:['../assets/place-sarakura.jpg','img/sarakura-2.jpg'], credit:'既有行程照片', href:'', meta:['晚上','回飯店約 16 分'], q:'皿倉山 山上駅'}
     ]},
   {d:7, date:'1/22', wd:'五', title:'門司港 → 福岡', route:'樂天小倉站前 → 門司港 Retro → LaLaport 福岡 → 庵飯店', drive:'小倉→門司港約 18 分；門司港→LaLaport 約 76 分', stay:'庵 Hotel Iori',
     heroes:[
-      {name:'門司港 Retro', line:'上午看港區紅磚街屋與車站。', img:'../assets/day-7.jpg', credit:'そらみみ，Wikimedia Commons，CC BY-SA 4.0', href:'https://commons.wikimedia.org/wiki/File:Mojiko_Station_20190831.jpg', meta:['上午','小倉出發約 18 分'], q:'門司港レトロ'},
+      {name:'門司港 Retro', line:'上午看港區紅磚街屋與車站。', img:'../assets/day-7.jpg', imgs:['../assets/day-7.jpg','img/mojiko-2.jpg','img/mojiko-3.jpg'], credit:'そらみみ，Wikimedia Commons，CC BY-SA 4.0', href:'https://commons.wikimedia.org/wiki/File:Mojiko_Station_20190831.jpg', meta:['上午','小倉出發約 18 分'], q:'門司港レトロ'},
       {name:'LaLaport 福岡', line:'下午可看實物大鋼彈，雨天也能逛。', img:'../assets/place-lalaport.jpg', credit:'既有行程照片', href:'', meta:['下午','門司港過來約 76 分','室內外'], q:'ららぽーと福岡'}
     ],
     extra:'佐賀牛另一餐是竜馬午市，和門司港不同方向，只能擇一。'},
   {d:8, date:'1/23', wd:'六', title:'福岡市區', route:'櫛田神社・川端通 → 寶可夢中心 → Nintendo FUKUOKA → 庵飯店', drive:'市區短程，各段約 2–3 分；這天可不開車', stay:'庵 Hotel Iori',
     heroes:[
-      {name:'櫛田神社・川端通', line:'博多總鎮守，離住宿近，早上先逛。', img:'../assets/day-8.jpg', credit:'そらみみ，Wikimedia Commons，CC BY-SA 4.0', href:'https://commons.wikimedia.org/wiki/File:Torii_and_Romon_Gate_of_Kushida_Shrine_2.jpg', meta:['上午','親子可逛'], q:'櫛田神社 福岡'},
+      {name:'櫛田神社・川端通', line:'博多總鎮守，離住宿近，早上先逛。', img:'../assets/day-8.jpg', imgs:['../assets/day-8.jpg','img/kushida-2.jpg','img/kushida-3.jpg'], credit:'そらみみ，Wikimedia Commons，CC BY-SA 4.0', href:'https://commons.wikimedia.org/wiki/File:Torii_and_Romon_Gate_of_Kushida_Shrine_2.jpg', meta:['上午','親子可逛'], q:'櫛田神社 福岡'},
       {name:'寶可夢中心・Nintendo FUKUOKA', line:'下午在博多站一帶逛街。', img:'../assets/rain-pokecen.jpg', credit:'既有行程照片', href:'', meta:['下午','約 2–3 分','室內購物'], q:'Nintendo FUKUOKA'}
     ]},
   {d:9, date:'1/24', wd:'日', title:'返程', route:'約 07:00 出發 → 08:00 前到國際線 → CI111 11:00 起飛', drive:'飯店→機場約 13 分', stay:'回台',
@@ -218,7 +239,7 @@ const ALTS = {
 2:[
   {id:'d2-kamado', name:'寶滿宮竈門神社', line:'太宰府周邊，想多停一站時可去。', cat:'景點', modes:['sun','short'], time:'太宰府周邊', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/900607/')]},
   {id:'d2-yu', name:'だざいふ遊園地', line:'天滿宮旁的小型遊樂園，適合孩子。', cat:'親子', modes:['sun'], time:'天滿宮旁', links:[LK('官網','https://www.dazaifuyuuenchi.com/ticket/')]},
-  {id:'d2-sci', name:'福岡縣青少年科學館', line:'久留米的動手科學館。週一休；1/17 是週日。傍晚入住前才趕得上。', cat:'室內', modes:['rain'], time:'龜之井約 26 分', links:[LK('官網','https://science.pref.fukuoka.jp/hours/')]},
+  {id:'d2-sci', name:'福岡縣青少年科學館', line:'久留米動手科學館，週一休（今天週日）。傍晚入住前才趕得上。', cat:'室內', modes:['rain'], time:'龜之井約 26 分', links:[LK('官網','https://science.pref.fukuoka.jp/hours/')]},
   {id:'d2-ohana', name:'柳川藩主立花邸 御花', line:'藩邸庭園，傍晚入住可能已閉館。', cat:'景點', modes:['sun','rain'], time:'柳川市區', links:[LK('官網','https://ohana.co.jp/about/visit/')]},
   {id:'d2-haku', name:'北原白秋生家・記念館', line:'白秋故居與紀念館。', cat:'景點', modes:['rain','sun'], time:'柳川市區', links:[LK('官網','https://www.hakushu.or.jp/')]},
   {id:'d2-okawa', name:'大川市', line:'在柳川與佐賀之間，可當移動途中的停點。', cat:'順路', modes:['sun','short'], time:'順路', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/722189/')]},
@@ -230,14 +251,14 @@ const ALTS = {
   {id:'d3-hiryu', name:'武雄 飛龍窯 電動陶輪體驗', line:'武雄的電動陶輪體驗，樂吃購行程體驗頁。', cat:'體驗', modes:['rain','sun'], time:'武雄', links:[LK('樂吃購體驗','https://booking.letsgojp.com/plans/5964')]},
   {id:'d3-yabusame', name:'武雄流射馬模擬體驗', line:'武雄傳統騎射的模擬體驗。', cat:'體驗', modes:['sun'], time:'武雄', links:[LK('樂吃購體驗','https://booking.letsgojp.com/plans/5956')]},
   {id:'d3-yutoku', name:'祐德稻荷神社', line:'鹿島市，原文有電梯資訊。', cat:'景點', modes:['sun','short'], time:'鹿島方向', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/886643/')]},
-  {id:'d3-nabe', name:'鍋島清酒（富久千代酒造／肥前浜宿）', line:'酒藏本身不開放參觀、無試飲、現場無直賣（平日 09:00–17:00 看展示）。買酒直接導航鹿島市特約店（飯盛酒造、ありあけ酒店、小楠酒店），順路逛肥前浜宿酒藏通，自駕不試飲。', cat:'購物', modes:['sun','shop','short'], time:'鹿島・肥前浜宿', links:[LK('鹿島觀光','https://saga-kashima-kankou.com/spot/1970'), LK('特約店','https://nabeshima.biz/shop.html')]}
+  {id:'d3-nabe', name:'鍋島清酒（富久千代酒造／肥前浜宿）', line:'酒藏不開放參觀、無試飲、無直賣。買酒導航鹿島特約店（飯盛酒造、ありあけ酒店、小楠酒店），順遊肥前浜宿；自駕不試飲。', cat:'購物', modes:['sun','shop','short'], time:'鹿島・肥前浜宿', links:[LK('鹿島觀光','https://saga-kashima-kankou.com/spot/1970'), LK('特約店','https://nabeshima.biz/shop.html')]}
 ],
 4:[
-  {id:'d4-ghibli', name:'金曜ロードショーとジブリ展', line:'佐賀県立美術館。1/19 開館。須自行提前買日時指定券，現場不售當日券。', cat:'展覽', modes:['rain'], time:'嬉野約 46 分', links:[LK('官網','https://kinro-ghibli.com/saga/')]},
+  {id:'d4-ghibli', name:'金曜ロードショーとジブリ展', line:'佐賀県立美術館，1/19 開館。須先買日時指定券，現場不售當日券。', cat:'展覽', modes:['rain'], time:'嬉野約 46 分', links:[LK('官網','https://kinro-ghibli.com/saga/')]},
   {id:'d4-space', name:'佐賀縣立宇宙科學館', line:'武雄的動手科學館與天文館。', cat:'室內', modes:['rain'], time:'有田／武雄一帶', links:[LK('官網','https://www.yumeginga.jp/users_guide/')]},
   {id:'d4-sogama', name:'艸窯 練り上げワークショップ', line:'下午 DIY 選項，和 Arita Será 二選一。', cat:'體驗', modes:['rain','sun'], time:'有田', links:[LK('觀光介紹','https://www.arita.jp/experience/post_32.html')]},
   {id:'d4-chiwata', name:'千綿車站・東彼杵', line:'海景車站，嬉野往豪斯登堡順路。', cat:'順路', modes:['sun','short'], time:'順路', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/501691/')]},
-  {id:'d4-nabe', name:'鍋島清酒（富久千代酒造／肥前浜宿）', line:'酒藏本身不開放參觀、無試飲、現場無直賣（平日 09:00–17:00 看展示）。買酒直接導航鹿島市特約店（飯盛酒造、ありあけ酒店、小楠酒店），順路逛肥前浜宿酒藏通，自駕不試飲。', cat:'購物', modes:['shop','short'], time:'鹿島・肥前浜宿', links:[LK('鹿島觀光','https://saga-kashima-kankou.com/spot/1970'), LK('特約店','https://nabeshima.biz/shop.html')]},
+  {id:'d4-nabe', name:'鍋島清酒（富久千代酒造／肥前浜宿）', line:'酒藏不開放參觀、無試飲、無直賣。買酒導航鹿島特約店（飯盛酒造、ありあけ酒店、小楠酒店），順遊肥前浜宿；自駕不試飲。', cat:'購物', modes:['shop','short'], time:'鹿島・肥前浜宿', links:[LK('鹿島觀光','https://saga-kashima-kankou.com/spot/1970'), LK('特約店','https://nabeshima.biz/shop.html')]},
   {id:'d4-kira', name:'季楽（佐賀牛午餐）', line:'這天若要吃佐賀牛，只排季楽。午餐時段以店家公告為準。', cat:'美食', modes:['sun'], time:'佐賀市', links:[LK('官網','https://kira.saga-ja.jp/honten/')]}
 ],
 5:[
@@ -247,7 +268,7 @@ const ALTS = {
   {id:'d5-hasami', name:'波佐見', line:'波佐見燒好買，佐世保圈順路。', cat:'購物', modes:['sun','shop'], time:'佐世保圈', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/875311/')]}
 ],
 6:[
-  {id:'d6-toto', name:'TOTO 博物館', line:'北九州小倉北區。免費入館、有免費停車場。10:00–17:00（16:30 最後入館），週一休。1/21 週四有開。', cat:'室內', modes:['rain','short'], time:'小倉北區', links:[LK('官網','https://jp.toto.com/museum/')]},
+  {id:'d6-toto', name:'TOTO 博物館', line:'免費入館、免費停車場。10:00–17:00（16:30 最後入館），週一休；今天週四有開。', cat:'室內', modes:['rain','short'], time:'小倉北區', links:[LK('官網','https://jp.toto.com/museum/')]},
   {id:'d6-labo', name:'北九州市科學館 スペースLABO', line:'室內科學館，雨天備案。', cat:'室內', modes:['rain'], time:'北九州', links:[]},
   {id:'d6-inochi', name:'いのちのたび博物館', line:'室內博物館，雨天備案。', cat:'室內', modes:['rain'], time:'北九州', links:[]},
   {id:'d6-manga', name:'北九州市漫畫博物館', line:'室內，雨天備案。', cat:'室內', modes:['rain','short'], time:'小倉', links:[]},
@@ -255,16 +276,16 @@ const ALTS = {
   {id:'d6-uomachi', name:'魚町銀天街', line:'小倉商店街，可縮短成只逛這一帶。', cat:'購物', modes:['shop','short','sun'], time:'小倉城約 2 分', links:[LK('樂吃購小倉','https://kyushu.letsgojp.com/archives/787945/')]}
 ],
 7:[
-  {id:'d7-toto', name:'TOTO 博物館', line:'適合 1/22 上午。免費入館、有免費停車場。10:00–17:00（16:30 最後入館），週一休。1/22 週五有開。', cat:'室內', modes:['rain','short'], time:'小倉北區', links:[LK('官網','https://jp.toto.com/museum/')]},
+  {id:'d7-toto', name:'TOTO 博物館', line:'適合上午。免費入館、免費停車場。10:00–17:00（16:30 最後入館），週一休；今天週五有開。', cat:'室內', modes:['rain','short'], time:'小倉北區', links:[LK('官網','https://jp.toto.com/museum/')]},
   {id:'d7-kanmon', name:'關門海峽博物館', line:'門司港一帶的室內館。', cat:'室內', modes:['rain'], time:'門司港', links:[]},
   {id:'d7-rail', name:'九州鐵道紀念館', line:'門司港的鐵道紀念館，雨天可躲室內。', cat:'室內', modes:['rain'], time:'門司港', links:[]},
   {id:'d7-miya', name:'宮地嶽神社', line:'小倉回福岡路上可彎進去。', cat:'順路', modes:['sun','short'], time:'順路', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/406653/')]},
   {id:'d7-nanzo', name:'南藏院（青銅臥佛）', line:'篠栗山區，世界最大青銅臥佛。', cat:'景點', modes:['sun','short'], time:'福岡近郊', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/894321/')]},
-  {id:'d7-alpen', name:'Alpen FUKUOKA', line:'博多運河城南館 1F–3F。九州最大級運動・戶外・高爾夫旗艦店，每天 10:00–21:00。適合傍晚。', cat:'購物', modes:['shop','rain'], time:'福岡運河城', links:[LK('官網','https://store.alpen-group.jp/Form/RealShop/ShopDetail.aspx?rsid=5400')]},
+  {id:'d7-alpen', name:'Alpen FUKUOKA', line:'運河城南館 1F–3F，九州最大級運動・戶外・高爾夫旗艦店，每天 10:00–21:00。適合傍晚。', cat:'購物', modes:['shop','rain'], time:'福岡運河城', links:[LK('官網','https://store.alpen-group.jp/Form/RealShop/ShopDetail.aspx?rsid=5400')]},
   {id:'d7-lalaport', name:'LaLaport 福岡', line:'若下午改室內，可延長在這裡逛。', cat:'購物', modes:['shop','rain'], time:'已在當日路線', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/620344/')]}
 ],
 8:[
-  {id:'d8-alpen', name:'Alpen FUKUOKA', line:'博多運河城南館 1F–3F。九州最大級運動・戶外・高爾夫旗艦店，每天 10:00–21:00。', cat:'購物', modes:['shop','rain'], time:'運河城', links:[LK('官網','https://store.alpen-group.jp/Form/RealShop/ShopDetail.aspx?rsid=5400'), LK('運河城樂吃購','https://kyushu.letsgojp.com/archives/762387/')]},
+  {id:'d8-alpen', name:'Alpen FUKUOKA', line:'運河城南館 1F–3F，九州最大級運動・戶外・高爾夫旗艦店，每天 10:00–21:00。', cat:'購物', modes:['shop','rain'], time:'運河城', links:[LK('官網','https://store.alpen-group.jp/Form/RealShop/ShopDetail.aspx?rsid=5400'), LK('運河城樂吃購','https://kyushu.letsgojp.com/archives/762387/')]},
   {id:'d8-ezo', name:'BOSS E・ZO FUKUOKA', line:'結合 teamLab 的室內美術館，雨天首選。', cat:'室內', modes:['rain'], time:'福岡市區', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/446062/')]},
   {id:'d8-sci', name:'福岡市科學館', line:'室內科學館，週二休；1/23 是週六。', cat:'室內', modes:['rain'], time:'福岡市區', links:[]},
   {id:'d8-canal', name:'博多運河城', line:'購物、美食，雨天也能逛。', cat:'購物', modes:['rain','shop'], time:'博多', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/762387/')]},
@@ -274,7 +295,7 @@ const ALTS = {
 ],
 9:[
   {id:'d9-air', name:'福岡機場攻略', line:'美食、伴手禮整理。早上時間短，只看機場內。', cat:'資訊', modes:['short','shop'], time:'機場內', links:[LK('樂吃購介紹','https://kyushu.letsgojp.com/archives/26162/')]},
-  {id:'d9-jr', name:'JR 博多 CITY 指定店優惠', line:'若前一晚還沒補貨，回程前才考慮；當天 07:00 出發，不繞市區。', cat:'優惠券', modes:['shop'], time:'不列入早上動線', links:[LK('樂吃購優惠券','https://kyushu.letsgojp.com/coupon/26721/')]}
+  {id:'d9-jr', name:'JR 博多 CITY 指定店優惠', line:'前一晚沒補貨才考慮；當天 07:00 出發，不繞市區。', cat:'優惠券', modes:['shop'], time:'不列入早上動線', links:[LK('樂吃購優惠券','https://kyushu.letsgojp.com/coupon/26721/')]}
 ]
 };
 
@@ -292,10 +313,48 @@ const IMG = {
   'd9-air':'air','d9-jr':'jr'
 };
 const CAP = {'d3-chao':'官方標誌','d5-hasami':'波佐見燒','d2-okawa':'大川 KAGUHAUS','d2-fukuya':'優惠券／商品','d9-jr':'優惠券・JR博多シティ','d9-air':'機場航廈'};
-function thumb(x){
-  const f = IMG[x.id];
-  return `<div class="thumb">${f ? `<img src="img/${f}.jpg" alt="${esc(x.name)}" loading="lazy" decoding="async">` : ''}${CAP[x.id] ? `<span class="cap">${esc(CAP[x.id])}</span>` : ''}</div>`;
+const MORE = {
+  'd3-nabe':['nabe','nabe-2','nabe-3'], 'd4-nabe':['nabe','nabe-2','nabe-3'],
+  'd6-toto':['toto','toto-2','toto-3'], 'd7-toto':['toto','toto-2','toto-3'],
+  'd7-alpen':['alpen','alpen-2'], 'd8-alpen':['alpen','alpen-2'],
+  'd1-canal':['canal','canal-2'], 'd8-canal':['canal','canal-2'],
+  'd8-tower':['tower','tower-2'], 'd8-ohori':['ohori','ohori-2'],
+  'd5-miffy':['miffy','miffy-2'], 'd2-okawa':['okawa','okawa-2'],
+  'd1-kushida':['kushida','kushida-2','kushida-3']
+};
+function altImgs(x){
+  if(MORE[x.id]) return MORE[x.id].map(f => 'img/' + f + '.jpg');
+  return IMG[x.id] ? ['img/' + IMG[x.id] + '.jpg'] : [];
 }
+function carousel(srcs, name, cap){
+  const multi = srcs.length > 1;
+  return `<div class="car${multi ? ' multi' : ''}" data-car>
+    <div class="track">${srcs.map((s,i) => `<div class="slide"><img src="${s}" alt="${esc(name)}${multi ? ' ' + (i+1) : ''}" loading="${i ? 'lazy' : 'eager'}" decoding="async"></div>`).join('')}</div>
+    ${cap ? `<span class="cap">${esc(cap)}</span>` : ''}
+    ${multi ? `<span class="pg">1/${srcs.length}</span>
+    <button class="nav prev" type="button" data-nav="-1" aria-label="上一張" disabled>‹</button>
+    <button class="nav next" type="button" data-nav="1" aria-label="下一張">›</button>
+    <div class="dots">${srcs.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
+  </div>`;
+}
+function thumb(x){ return carousel(altImgs(x), x.name, CAP[x.id]); }
+function miniThumb(x){ const s = altImgs(x)[0]; return `<div class="thumb">${s ? `<img src="${s}" alt="${esc(x.name)}" loading="lazy" decoding="async">` : ''}</div>`; }
+function carIndex(car){ const tr = car.querySelector('.track'); return Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); }
+function carSync(car){
+  const n = car.querySelectorAll('.slide').length; const i = Math.min(n-1, Math.max(0, carIndex(car)));
+  const pg = car.querySelector('.pg'); if(pg) pg.textContent = (i+1) + '/' + n;
+  car.querySelectorAll('.dots i').forEach((d,k) => d.classList.toggle('on', k===i));
+  const pv = car.querySelector('.nav.prev'), nx = car.querySelector('.nav.next');
+  if(pv) pv.disabled = i===0; if(nx) nx.disabled = i===n-1;
+}
+document.addEventListener('scroll', e => { const tr = e.target; if(tr && tr.classList && tr.classList.contains('track')) carSync(tr.parentElement); }, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-nav]'); if(!b) return;
+  const car = b.closest('[data-car]'); const tr = car.querySelector('.track');
+  const n = car.querySelectorAll('.slide').length;
+  const i = Math.min(n-1, Math.max(0, carIndex(car) + (+b.dataset.nav)));
+  tr.scrollTo({left: i * tr.clientWidth, behavior: 'smooth'});
+});
 
 // 座標：[緯度, 經度, 導航用名稱, 備註]。來源：既有 App 地理資料、OpenStreetMap/Nominatim、國土地理院地址檢索、官方地圖嵌入。
 const HERO_GEO = {
@@ -393,18 +452,18 @@ function render(){
     <h2>今日主景點</h2>
     ${info.heroes.map(h => `
       <article class="hero">
-        <img src="${h.img}" alt="${esc(h.name)}">
+        ${carousel(h.imgs || [h.img], h.name)}
         <div class="body">
           <div class="tags">${h.meta.map(m => `<span class="tag mode">${esc(m)}</span>`).join('')}</div>
           <h3>${esc(h.name)}</h3>
-          <p>${esc(h.line)}</p>
+          <p class="clamp3">${esc(h.line)}</p>
           <div class="actions"><a class="btn primary" href="${maps(h.q)}" target="_blank" rel="noopener">開 Google Maps 導航</a></div>
           ${h.credit ? `<p class="credit">照片：${h.href ? `<a href="${h.href}" target="_blank" rel="noopener">${esc(h.credit)}</a>` : esc(h.credit)}</p>` : ''}
         </div>
       </article>`).join('')}
     <h2>今日已加備案</h2>
     <section class="added">
-      ${added.length ? added.map(x => `<div class="row">${thumb(x)}<div class="info"><b>${esc(x.name)}</b><small>${esc(x.cat)} · ${esc(x.time)}</small></div><button class="btn ghost" type="button" data-remove="${x.id}">移除</button></div>`).join('') : '<p class="empty">還沒加入備案。從下方點「＋加入今日」，重整後也會留著。</p>'}
+      ${added.length ? added.map(x => `<div class="row">${miniThumb(x)}<div class="info"><b>${esc(x.name)}</b><small>${esc(x.cat)} · ${esc(x.time)}</small></div><button class="btn ghost" type="button" data-remove="${x.id}">移除</button></div>`).join('') : '<p class="empty">還沒加入備案。從下方點「＋加入今日」，重整後也會留著。</p>'}
     </section>
     ${mapCta(info, added)}
     <h2>依當下狀態隨時換點</h2>
@@ -418,7 +477,7 @@ function render(){
         <div class="txt">
         <div class="tags"><span class="tag">${esc(x.cat)}</span>${x.modes.map(m => `<span class="tag mode">${esc((MODE.find(z => z[0]===m)||[m,m])[1])}</span>`).join('')}</div>
         <h3>${esc(x.name)}</h3>
-        <p>${esc(x.line)}</p>
+        <p class="clamp3">${esc(x.line)}</p>
         <div class="foot">
           <span class="pill">${esc(x.time)}</span>
           <button class="btn ${on?'on':'primary'}" type="button" data-add="${x.id}">${on ? '已加入今日' : '＋加入今日'}</button>
