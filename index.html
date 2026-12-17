@@ -107,9 +107,12 @@ details.cus summary{font-weight:800;color:#b2402d;cursor:pointer}
 .tabbar button{flex:1;border:0;background:none;color:var(--mut);font-size:11.5px;font-weight:700;padding:5px 0 4px;border-radius:12px;line-height:1.2}
 .tabbar button .ic{display:block;font-size:19px;line-height:1.25}
 .tabbar button.on{color:var(--coral);background:#fdeee9}
-#v1frame{position:fixed;left:0;right:0;top:0;bottom:calc(56px + env(safe-area-inset-bottom));width:100%;height:calc(100% - 56px - env(safe-area-inset-bottom));height:calc(100dvh - 56px - env(safe-area-inset-bottom));border:0;z-index:1200;background:var(--bg)}
+#v1frame{position:fixed;left:0;right:0;top:var(--hdr-h,96px);bottom:calc(56px + env(safe-area-inset-bottom));width:100%;height:calc(100dvh - var(--hdr-h,96px) - 56px - env(safe-area-inset-bottom));border:0;z-index:1200;background:var(--bg)}
 .wrap{padding-bottom:150px}
 .toast{bottom:84px}
+
+body.v1page #days, body.v1page #viewBtn, body.v1page #shareBtn, body.v1page #resetBtn{display:none!important}
+body.v1page header .bar{min-height:44px}
 </style></head><body>
 <header>
   <div class="bar"><h1>九州 9 日自駕</h1><a class="v1" href="v1/">舊版 v1 ↗</a><span class="sp"></span>
@@ -380,7 +383,59 @@ render();
 // ===== 原版底部選單：首頁／行程／地圖／購物／預訂 =====
 let TAB = '行程';
 const V1PAGES = ['首頁','購物','預訂'];
-function hideV1Bar(doc){ if(!doc.getElementById('kv2-hide')){ const st=doc.createElement('style'); st.id='kv2-hide'; st.textContent='footer.tabbar{display:none!important}'; doc.head.appendChild(st); } }
+const KV2_THEME = `
+:root, :root[data-theme], :root[data-theme=light], :root[data-theme=dark]{
+ --bg:#f6f3ec!important; --surface:#fffdf9!important; --surface-2:#f3ece2!important;
+ --ink:#2b2622!important; --ink-2:#4a423b!important; --quiet:#7a6f66!important;
+ --line:#e9e1d4!important; --line-2:#e2d7c7!important;
+ --primary:#e15b45!important; --primary-hover:#d04f3a!important; --primary-soft:#fff1ed!important; --primary-ink:#c4472f!important; --on-primary:#fff!important;
+ --accent:#c4472f!important; --accent-soft:#fde6e1!important; --on-accent:#fff!important;
+ --deep:#e15b45!important; --deep-2:#d04f3a!important; --deep-ink:#fff!important; --deep-sub:#fff1ed!important; --deep-accent:#fff!important;
+ --fab-bg:#e15b45!important; --fab-ink:#fff!important; --header-bg:rgba(246,243,236,.96)!important; --nav-bg:rgba(255,253,249,.97)!important; --input-bg:#fffdf9!important;
+ --rc-blue:#c4472f!important; --serif:var(--sans)!important;
+ --shadow:0 1px 3px rgba(60,40,20,.05)!important; --shadow-lg:0 2px 6px rgba(60,40,20,.06),0 12px 30px rgba(60,40,20,.10)!important;
+ color-scheme:light;
+}
+html,body{background:#f6f3ec!important;color:#2b2622!important}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif!important}
+#app header.brand.datepin, #app .brandline, footer.tabbar{display:none!important}
+#app, #app main, #app.on-home main{padding-top:0!important;margin-top:0!important}
+#app .wordmark, #app h1, #app h2, #app h3, #app .serif{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif!important}
+#app .card, #app section.card, #app article{border-radius:18px}
+#app button, #app .btn{border-radius:12px}
+#app .primary, #app button.primary{background:#e15b45!important;border-color:#e15b45!important;color:#fff!important}
+#app .eyebrow, #app .kicker, #app .label-en{color:#c4472f!important;letter-spacing:.06em}
+#app main{padding-bottom:24px!important}
+`;
+function setHdr(){ const h=document.querySelector('header'); document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); }
+function styleV1(doc){
+  if(!doc || !doc.head) return;
+  let st = doc.getElementById('kv2-theme');
+  if(!st){ st = doc.createElement('style'); st.id = 'kv2-theme'; doc.head.appendChild(st); }
+  if(st.textContent !== KV2_THEME) st.textContent = KV2_THEME;
+  if(doc.documentElement.getAttribute('data-theme') !== 'light') doc.documentElement.setAttribute('data-theme','light');
+  if(!doc.__kv2click){
+    doc.__kv2click = true;
+    doc.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-page]'); if(!b) return; if(b.closest('footer.tabbar')) return; if(!e.isTrusted) return;
+      const pg = b.dataset.page;
+      if(pg === '行程'){
+        e.preventDefault(); e.stopImmediatePropagation();
+        const d = +b.dataset.day;
+        if(d >= 1 && d <= 9) day = d;
+        setTab('行程');
+      } else if(pg === '首頁' || pg === '購物' || pg === '預訂' || pg === '待辦'){
+        e.preventDefault(); e.stopImmediatePropagation();
+        setTab(pg === '待辦' ? '預訂' : pg);
+      } else if(pg === '地圖'){
+        e.preventDefault(); e.stopImmediatePropagation();
+        const d = +b.dataset.day; if(d >= 1 && d <= 9) day = d;
+        setTab('地圖');
+      }
+    }, true);
+  }
+}
+function hideV1Bar(doc){ styleV1(doc); }
 function v1Click(doc, page, tries){
   const b=[...doc.querySelectorAll('footer.tabbar button')].find(x=>x.dataset.page===page);
   if(b){ b.click(); hideV1Bar(doc); try{ doc.defaultView.scrollTo(0,0); }catch(e){} return; }
@@ -394,6 +449,7 @@ function showV1(page){
 }
 function setTab(t){
   TAB=t;
+  document.body.classList.toggle('v1page', V1PAGES.includes(t)); setHdr();
   document.querySelectorAll('#tabbar button').forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); });
   if(V1PAGES.includes(t)){ showV1(t); return; }
   $('v1frame').hidden=true;
@@ -405,5 +461,6 @@ $('viewBtn').onclick = ()=>{ setTab(view==='map' ? '行程' : '地圖'); };
 const __origRender = render;
 render = function(){ __origRender(); if(TAB==='行程'||TAB==='地圖'){ const want = view==='map' ? '地圖' : '行程'; if(TAB!==want){ TAB=want; document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB)); } } };
 setTab(view==='map' ? '地圖' : '行程');
+addEventListener('resize', setHdr); if(window.ResizeObserver) new ResizeObserver(setHdr).observe(document.querySelector('header'));
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update && r.update()).catch(() => {}));
 </script></body></html>
