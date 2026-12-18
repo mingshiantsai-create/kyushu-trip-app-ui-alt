@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8">
+<!doctype html><html lang="zh-Hant"><head><script>try{if(localStorage.getItem("kyushu-ui-alt-v2-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f3ec">
 <title>九州 9 日自駕｜早午晚卡片規劃</title>
@@ -113,10 +113,47 @@ details.cus summary{font-weight:800;color:#b2402d;cursor:pointer}
 
 body.v1page #days, body.v1page #viewBtn, body.v1page #shareBtn, body.v1page #resetBtn{display:none!important}
 body.v1page header .bar{min-height:44px}
+
+/* ===== 黑底主題 ===== */
+:root[data-theme=dark]{--bg:#121417;--card:#1c1f24;--ink:#f3f2ee;--mut:#a8a6a0;--coral:#ef6b55;--line:#2e333a;--h:#6cc196;color-scheme:dark}
+:root[data-theme=dark] header{background:rgba(18,20,23,.96)}
+:root[data-theme=dark] .tb,:root[data-theme=dark] .days button,:root[data-theme=dark] .sum,:root[data-theme=dark] .acts button,:root[data-theme=dark] .acts a,:root[data-theme=dark] .chips button,:root[data-theme=dark] .cand,:root[data-theme=dark] details.cus,:root[data-theme=dark] .pv{background:#1c1f24}
+:root[data-theme=dark] .tb.pri,:root[data-theme=dark] .days button.on,:root[data-theme=dark] .acts .swap{background:var(--coral)}
+:root[data-theme=dark] .chips button.on{background:#f3f2ee;color:#121417;border-color:#f3f2ee}
+:root[data-theme=dark] .sum .dr{color:#f0c27a;background:#2e2618}
+:root[data-theme=dark] .car,:root[data-theme=dark] .cand .th{background:linear-gradient(135deg,#262a30,#1c1f24)}
+:root[data-theme=dark] .slide.icon{background:linear-gradient(135deg,#2a2622,#1f2226)}
+:root[data-theme=dark] .slide.noimg::after,:root[data-theme=dark] .car.none::after{color:#d8a48e}
+:root[data-theme=dark] .tag{background:#2a2e35;color:#c9c5bd}
+:root[data-theme=dark] .tag.cat{background:#3a2420;color:#ff9d8a}
+:root[data-theme=dark] .desc,:root[data-theme=dark] .cand .d2{color:#d6d3cd}
+:root[data-theme=dark] .addbtn{border-color:#454b54}
+:root[data-theme=dark] .addbtn.empty{color:#ff9d8a;border-color:#6e3a30;background:#221a19}
+:root[data-theme=dark] .hotel{background:#17241d;border-color:#2c4438}
+:root[data-theme=dark] .hotel a{background:#1c1f24;border-color:#3a5a48}
+:root[data-theme=dark] #mapc{background:#1a1d21}
+:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.75)}
+:root[data-theme=dark] .leaflet-container{background:#1a1d21}
+:root[data-theme=dark] .leaflet-bar a{background:#1c1f24;color:#f3f2ee;border-color:#2e333a}
+:root[data-theme=dark] .leaflet-control-attribution{background:rgba(28,31,36,.85)!important;color:#a8a6a0}
+:root[data-theme=dark] .leaflet-control-attribution a{color:#c9c5bd}
+:root[data-theme=dark] .routebtn{background:#2f6fb5}
+:root[data-theme=dark] .sh-h .grab{background:#454b54}
+:root[data-theme=dark] .sh-h .t button{background:#2a2e35;color:#f3f2ee}
+:root[data-theme=dark] .cus input,:root[data-theme=dark] .cus select,:root[data-theme=dark] .cus textarea{background:#15181b;color:#f3f2ee}
+:root[data-theme=dark] details.cus summary{color:#ff9d8a}
+:root[data-theme=dark] .tabbar{background:rgba(24,27,31,.97)}
+:root[data-theme=dark] .tabbar button.on{background:#3a2420}
+:root[data-theme=dark] .ov{background:rgba(0,0,0,.6)}
+.tb.theme{padding:5px 8px}
+.tb.theme .ts{display:none}
+@media (max-width:480px){.tb.theme .tl{display:none}.tb.theme .ts{display:inline}.tb.theme{padding:5px 8px;font-size:14px;line-height:1.2}.bar{gap:4px}.bar .v1{padding:2px 6px}}
+@media (max-width:480px){.bar h1{font-size:14px}.tb{padding:5px 6px}.bar .v1{font-size:10.5px}}
+@media (max-width:370px){.bar h1{font-size:13px}.bar{padding-left:6px;padding-right:6px;gap:3px}.tb{padding:5px 4px;font-size:11.5px}.tb.theme{padding:5px 6px}}
 </style></head><body>
 <header>
   <div class="bar"><h1>九州 9 日自駕</h1><a class="v1" href="v1/">舊版 v1 ↗</a><span class="sp"></span>
-    <button class="tb pri" id="viewBtn" type="button">🗺️ 地圖</button><button class="tb" id="shareBtn" type="button">📤 分享</button><button class="tb" id="resetBtn" type="button">↩️ 重設</button></div>
+    <button class="tb pri" id="viewBtn" type="button">🗺️ 地圖</button><button class="tb" id="shareBtn" type="button">📤 分享</button><button class="tb" id="resetBtn" type="button">↩️ 重設</button><button class="tb theme" id="themeBtn" type="button" aria-label="切換白底或黑底"><span class="tl">🌙 黑底</span><span class="ts">🌙</span></button></div>
   <nav class="days" id="days" aria-label="切換日期"></nav>
 </header>
 <main class="wrap">
@@ -383,7 +420,7 @@ render();
 // ===== 原版底部選單：首頁／行程／地圖／購物／預訂 =====
 let TAB = '行程';
 const V1PAGES = ['首頁','購物','預訂'];
-const KV2_THEME = `
+const KV2_LIGHT = `
 :root, :root[data-theme], :root[data-theme=light], :root[data-theme=dark]{
  --bg:#f6f3ec!important; --surface:#fffdf9!important; --surface-2:#f3ece2!important;
  --ink:#2b2622!important; --ink-2:#4a423b!important; --quiet:#7a6f66!important;
@@ -407,12 +444,52 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 #app .eyebrow, #app .kicker, #app .label-en{color:#c4472f!important;letter-spacing:.06em}
 #app main{padding-bottom:24px!important}
 `;
+const KV2_DARK = `
+:root, :root[data-theme], :root[data-theme=light], :root[data-theme=dark]{
+ --bg:#121417!important; --surface:#1c1f24!important; --surface-2:#262a30!important;
+ --ink:#f3f2ee!important; --ink-2:#d6d3cd!important; --quiet:#a8a6a0!important;
+ --line:#2e333a!important; --line-2:#3a4049!important;
+ --primary:#ef6b55!important; --primary-hover:#f07a66!important; --primary-soft:#3a2420!important; --primary-ink:#ff9d8a!important; --on-primary:#fff!important;
+ --accent:#ff9d8a!important; --accent-soft:#3a2420!important; --on-accent:#fff!important;
+ --deep:#ef6b55!important; --deep-2:#e15b45!important; --deep-ink:#fff!important; --deep-sub:#ffe3dc!important; --deep-accent:#fff!important;
+ --fab-bg:#ef6b55!important; --fab-ink:#fff!important; --header-bg:rgba(18,20,23,.96)!important; --nav-bg:rgba(24,27,31,.97)!important; --input-bg:#15181b!important;
+ --rc-blue:#ff9d8a!important; --serif:var(--sans)!important; --qm-bg:#262a30!important;
+ --moss:#8fd19e!important; --moss-soft:#1b3022!important; --amber:#f0c26a!important; --amber-soft:#332a18!important;
+ --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 22px rgba(0,0,0,.25)!important; --shadow-lg:0 2px 6px rgba(0,0,0,.35),0 18px 44px rgba(0,0,0,.45)!important;
+ color-scheme:dark;
+}
+html,body{background:#121417!important;color:#f3f2ee!important}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif!important}
+#app header.brand.datepin, #app .brandline, footer.tabbar{display:none!important}
+#app, #app main, #app.on-home main{padding-top:0!important;margin-top:0!important}
+#app .wordmark, #app h1, #app h2, #app h3, #app .serif{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif!important}
+#app .card, #app section.card, #app article{border-radius:18px}
+#app button, #app .btn{border-radius:12px}
+#app .primary, #app button.primary{background:#ef6b55!important;border-color:#ef6b55!important;color:#fff!important}
+#app .eyebrow, #app .kicker, #app .label-en{color:#ff9d8a!important;letter-spacing:.06em}
+#app main{padding-bottom:24px!important}
+#app input, #app select, #app textarea{color:#f3f2ee!important}
+#app .tc-badge{background:rgba(18,20,23,.42)!important;color:#fff!important}
+#app .tc-badge svg{color:#fff!important}
+
+`;
+const THEME_KEY = 'kyushu-ui-alt-v2-theme';
+let THEME = (()=>{ try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch(e) { return 'light'; } })();
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', THEME);
+  const b = document.getElementById('themeBtn'); if (b) { b.querySelector('.tl').textContent = THEME === 'dark' ? '☀️ 白底' : '🌙 黑底'; b.querySelector('.ts').textContent = THEME === 'dark' ? '☀️' : '🌙'; b.title = THEME === 'dark' ? '切換為白底' : '切換為黑底'; b.setAttribute('aria-pressed', THEME === 'dark' ? 'true' : 'false'); }
+  const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.content = THEME === 'dark' ? '#121417' : '#f6f3ec';
+  try { const f = document.getElementById('v1frame'); if (f && f.contentDocument && f.contentDocument.head) styleV1(f.contentDocument); } catch(e) {}
+}
+function toggleTheme(){ THEME = THEME === 'dark' ? 'light' : 'dark'; try { localStorage.setItem(THEME_KEY, THEME); } catch(e) {} applyTheme(); }
+
 function setHdr(){ const h=document.querySelector('header'); document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); }
 function styleV1(doc){
   if(!doc || !doc.head) return;
   let st = doc.getElementById('kv2-theme');
   if(!st){ st = doc.createElement('style'); st.id = 'kv2-theme'; doc.head.appendChild(st); }
-  if(st.textContent !== KV2_THEME) st.textContent = KV2_THEME;
+  const css = THEME === 'dark' ? KV2_DARK : KV2_LIGHT;
+  if(st.textContent !== css) st.textContent = css;
   if(doc.documentElement.getAttribute('data-theme') !== 'light') doc.documentElement.setAttribute('data-theme','light');
   if(!doc.__kv2click){
     doc.__kv2click = true;
@@ -462,5 +539,6 @@ const __origRender = render;
 render = function(){ __origRender(); if(TAB==='行程'||TAB==='地圖'){ const want = view==='map' ? '地圖' : '行程'; if(TAB!==want){ TAB=want; document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB)); } } };
 setTab(view==='map' ? '地圖' : '行程');
 addEventListener('resize', setHdr); if(window.ResizeObserver) new ResizeObserver(setHdr).observe(document.querySelector('header'));
+document.getElementById('themeBtn').onclick = toggleTheme; applyTheme();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update && r.update()).catch(() => {}));
 </script></body></html>
