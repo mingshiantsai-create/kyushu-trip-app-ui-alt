@@ -156,6 +156,18 @@ body.v1page header .bar{min-height:44px}
 :root[data-theme=dark] .plist{background:#1c1f24}
 :root[data-theme=dark] .mp{background:#23272d;border-color:#343a42}
 :root[data-theme=dark] .mp.on{background:color-mix(in srgb,var(--pc) 26%,#1c1f24)}
+.rall{width:100%;border:1.5px solid #2b6fb5;background:#eef4fb;color:#1f5590;border-radius:12px;padding:8px 10px;font-size:13.5px;font-weight:800;cursor:pointer}
+.rall.on{background:#2b6fb5;border-color:#2b6fb5;color:#fff;box-shadow:0 0 0 2px rgba(43,111,181,.25)}
+:root[data-theme=dark] .rall{background:#172433;color:#8fbef0;border-color:#34557a}
+:root[data-theme=dark] .rall.on{background:#2f6fb5;color:#fff;border-color:#2f6fb5}
+.rpv .rt{font-weight:800;font-size:14.5px;margin-bottom:8px}
+.rseq{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rs{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1.5px solid var(--line);background:#faf8f3;border-radius:999px;padding:4px 10px 4px 4px;font-size:12.5px;color:var(--ink);cursor:pointer}
+.rs b{color:#fff;background:var(--pc);border-radius:999px;padding:1px 7px;font-size:11.5px}
+.rs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.ra{color:var(--mut);font-weight:800}
+.rhint{margin-top:8px;font-size:12px;color:var(--mut)}
+:root[data-theme=dark] .rs{background:#23272d;border-color:#343a42}
 .pv .acts a.gm{background:#2b6fb5;border-color:#2b6fb5;color:#fff}
 @media (min-width:900px){.mgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}.mgrid .plist,.mgrid .pv{margin-top:0}.mgrid .side{display:flex;flex-direction:column;gap:10px}}
 :root[data-theme=dark] .routebtn{background:#2f6fb5}
@@ -338,6 +350,7 @@ function parseLoc(v){
 const CATTAG = {'景點':['sun'],'餐廳':['food'],'購物':['shop'],'雨備':['rain'],'親子':['kid']};
 
 // ===== 地圖（免 Key Google 地圖嵌入）=====
+let MMODE = 'route';
 let GSRC = '', GTONE = (()=>{ try { return localStorage.getItem('kyushu-ui-alt-v2-maptone') === 'orig' ? 'orig' : 'dark'; } catch(e) { return 'dark'; } })();
 function gmapUrl(g){
   const c = g[0].toFixed(5) + ',' + g[1].toFixed(5);
@@ -380,17 +393,53 @@ function setGmap(it){
     if (it) cap.innerHTML = '<span class="lb" style="background:' + it.col + '">' + esc(it.lb) + '</span><span class="nm">' + esc(it.name) + '（未設定座標）</span>';
   }
 }
+const gk = g => g[0].toFixed(5) + ',' + g[1].toFixed(5);
+function dayRoute(){
+  const stops = [];
+  const add = (g, lb, name, col, mk) => {
+    if (!g) return;
+    const last = stops[stops.length - 1];
+    if (last && gk(last.g) === gk(g)) return;
+    stops.push({g, lb, name, col, mk: mk || null});
+  };
+  const AIR = D.places['h9-0'];
+  if (day === 1) { if (AIR && AIR.g) add(AIR.g, '起', '福岡機場', '#2b6fb5', null); }
+  else { const ph = info(day - 1).hotel; if (ph && ph.g) add(ph.g, '起', '前晚住宿・' + ph.name, COL.h, null); }
+  const p = plan(day);
+  for (const [k,,, ab] of SLOTS) p[k].forEach((id, i) => { const x = P(id); if (x && x.g) add(x.g, ab + (i+1), x.name, COL[k], 'p:' + id); });
+  if (day === 9) { if (AIR && AIR.g) add(AIR.g, '終', AIR.name, '#2b6fb5', where(day, 'h9-0') ? 'p:h9-0' : null); }
+  else { const h = info(day).hotel; if (h && h.g) add(h.g, '宿', h.name, COL.h, 'h'); }
+  return stops;
+}
+function routeUrl(stops){
+  if (stops.length < 2) return stops.length ? gmapUrl(stops[0].g) : null;
+  return 'https://maps.google.com/maps?saddr=' + gk(stops[0].g) + '&daddr=' + stops.slice(1).map(t => gk(t.g)).join('+to:') + '&hl=zh-TW&output=embed';
+}
+function setRouteMap(stops){
+  const f = $('gmap'), cap = $('gcap');
+  const u = routeUrl(stops);
+  if (u && u !== GSRC) { GSRC = u; f.src = u; }
+  cap.hidden = !stops.length;
+  cap.innerHTML = stops.length >= 2
+    ? '<span class="lb" style="background:#2b6fb5">🧭</span><span class="nm">今日規劃路線（共 ' + stops.length + ' 站）</span>'
+    : (stops.length ? '<span class="lb" style="background:' + stops[0].col + '">' + esc(stops[0].lb) + '</span><span class="nm">' + esc(stops[0].name) + '</span>' : '');
+}
+function renderRoutePv(stops){
+  const seq = stops.map((t, i) => (i ? '<span class="ra">→</span>' : '') + '<button type="button" class="rs" data-rs="' + i + '" style="--pc:' + t.col + '"><b>' + esc(t.lb) + '</b><span>' + esc(t.name) + '</span></button>').join('');
+  $('pv').innerHTML = '<div class="body rpv"><div class="rt">🧭 Day ' + day + ' 今日路線順序</div><div class="rseq">' + (seq || '<span class="hint">今天還沒有可規劃的地點。</span>') + '</div><div class="rhint">點任一站可切到單點定位，看照片與簡介；點下方清單的地點也一樣。</div></div>';
+}
 function renderPills(items){
-  const k = selKey();
+  const k = MMODE === 'route' ? null : selKey();
+  const head = '<div class="grp"><button type="button" class="rall' + (MMODE === 'route' ? ' on' : '') + '" data-route="1" aria-pressed="' + (MMODE === 'route') + '">🧭 今日完整路線</button></div>';
   const btn = t => '<button type="button" class="mp' + (t.key === k ? ' on' : '') + (t.g ? '' : ' nog') + '" style="--pc:' + t.col + '" data-mk="' + esc(t.key) + '" aria-pressed="' + (t.key === k) + '"><b>' + esc(t.lb) + '</b><span>' + esc(t.name) + '</span></button>';
   const grp = (lbl, arr, empty) => arr.length || empty ? '<div class="grp"><span class="gl">' + lbl + '</span><div class="gp">' + (arr.length ? arr.map(btn).join('') : '<span class="empty">' + empty + '</span>') + '</div></div>' : '';
-  $('plist').innerHTML = grp('已排', items.filter(t => t.grp === 'plan'), '今天尚未排入景點')
+  $('plist').innerHTML = head + grp('已排', items.filter(t => t.grp === 'plan'), '今天尚未排入景點')
     + grp('住宿', items.filter(t => t.grp === 'hotel'), '')
     + (showCand ? grp('候選', items.filter(t => t.grp === 'cand'), '沒有其他候選點') : '');
 }
 function renderMap(){
   const {items, none} = mapItems();
-  if (!sel || !items.some(t => t.key === selKey())) sel = defaultSel(items);
+  if (MMODE === 'point' && RSEL) { /* 起點單點 */ } else if (!sel || !items.some(t => t.key === selKey())) sel = defaultSel(items);
   const route = [];
   const p = plan(day);
   for (const [k] of SLOTS) p[k].forEach(id => { const x = P(id); if (x && x.g) route.push(x.g); });
@@ -399,6 +448,8 @@ function renderMap(){
   if (route.length) { r.href = 'https://www.google.com/maps/dir/' + route.map(g => g[0].toFixed(5) + ',' + g[1].toFixed(5)).join('/'); r.hidden = false; } else r.hidden = true;
   $('nocoord').textContent = none.length ? '未設定座標（地圖無法定位）：' + none.join('、') : '';
   applyTone();
+  if (MMODE === 'route') { const stops = dayRoute(); setRouteMap(stops); renderPills(items); renderRoutePv(stops); return; }
+  if (RSEL) { const f = $('gmap'), u = gmapUrl(RSEL.g); if (u !== GSRC) { GSRC = u; f.src = u; } renderPills(items); return; }
   setGmap(items.find(t => t.key === selKey()));
   renderPills(items);
   renderPv();
@@ -406,9 +457,21 @@ function renderMap(){
 function pickKey(key){
   const {items} = mapItems(); const t = items.find(x => x.key === key); if (!t) return;
   sel = t.hotel ? {hotel:true} : {id:t.id};
+  MMODE = 'point'; RSEL = null;
   setGmap(t); renderPills(items); renderPv();
   if (innerWidth < 900) { const pv = $('pv'), rc = pv.getBoundingClientRect(), tb = document.querySelector('.tabbar'); const lim = (tb ? tb.getBoundingClientRect().top : innerHeight) - 24; if (rc.top > lim - 60) { const y = pv.getBoundingClientRect().top + scrollY - (document.querySelector('header')?.offsetHeight || 0) - 8; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); } }
 }
+let RSEL = null;
+function pickRouteStop(i){
+  const t = dayRoute()[i]; if (!t) return;
+  if (t.mk) { RSEL = null; return pickKey(t.mk); }
+  MMODE = 'point'; RSEL = t; sel = null;
+  const f = $('gmap'); const u = gmapUrl(t.g); if (u !== GSRC) { GSRC = u; f.src = u; }
+  const cap = $('gcap'); cap.hidden = false; cap.innerHTML = '<span class="lb" style="background:' + t.col + '">' + esc(t.lb) + '</span><span class="nm">' + esc(t.name) + '</span>';
+  renderPills(mapItems().items);
+  $('pv').innerHTML = '<div class="body"><div class="tags"><span class="tag cat">路線起點</span></div><h3>' + esc(t.name) + '</h3><div class="acts"><a class="gm" href="https://www.google.com/maps/search/?api=1&query=' + gk(t.g) + '" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟此點</a></div></div>';
+}
+function showRoute(){ MMODE = 'route'; RSEL = null; renderMap(); }
 function placeUrl(p){
   if (!p) return '#';
   if (p.g) return 'https://www.google.com/maps/search/?api=1&query=' + p.g[0].toFixed(5) + ',' + p.g[1].toFixed(5);
@@ -433,9 +496,11 @@ document.addEventListener('click', e => {
   const t = e.target;
   const nb = t.closest('button[data-nav]');
   if (nb) { const car = nb.closest('[data-car]'), tr = car.querySelector('.track'), n = car.querySelectorAll('.slide').length; const i = Math.min(n-1, Math.max(0, carIndex(car) + (+nb.dataset.nav))); tr.scrollTo({left:i * tr.clientWidth, behavior:'smooth'}); return; }
+  if (t.closest('[data-route]')) return showRoute();
+  const rb = t.closest('button[data-rs]'); if (rb) return pickRouteStop(+rb.dataset.rs);
   const mb = t.closest('button[data-mk]'); if (mb) return pickKey(mb.dataset.mk);
   const db = t.closest('#days button[data-day]');
-  if (db) { day = +db.dataset.day; sel = null; render(); window.scrollTo({top:0}); return; }
+  if (db) { day = +db.dataset.day; sel = null; MMODE = 'route'; RSEL = null; render(); window.scrollTo({top:0}); return; }
   const ab = t.closest('button[data-act]');
   if (ab) {
     const c = ab.closest('.card'), k = c.dataset.slot, i = +c.dataset.i, act = ab.dataset.act;
@@ -601,7 +666,7 @@ function setTab(t){
   document.querySelectorAll('#tabbar button').forEach(b=>{ const on=b.dataset.tab===t; b.classList.toggle('on',on); b.setAttribute('aria-current',on?'page':'false'); });
   if(V1PAGES.includes(t)){ showV1(t); return; }
   $('v1frame').hidden=true;
-  view = t==='地圖' ? 'map' : 'list'; sel=null; render(); window.scrollTo({top:0});
+  view = t==='地圖' ? 'map' : 'list'; sel=null; if (t==='地圖') { MMODE='route'; RSEL=null; } render(); window.scrollTo({top:0});
 }
 $('tabbar').addEventListener('click', e=>{ const b=e.target.closest('button[data-tab]'); if(b) setTab(b.dataset.tab); });
 const __origViewClick = $('viewBtn').onclick;
