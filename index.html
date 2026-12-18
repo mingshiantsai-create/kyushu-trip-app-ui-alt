@@ -3,8 +3,6 @@
 <meta name="theme-color" content="#f6f3ec">
 <title>九州 9 日自駕｜早午晚卡片規劃</title>
 <link rel="icon" href="assets/pwa-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
 <style>
 :root{--bg:#f6f3ec;--card:#fffdf9;--ink:#2b2622;--mut:#7a6f66;--coral:#e15b45;--line:#e9e1d4;--m:#ef7d32;--a:#e15b45;--e:#a83a78;--h:#2f7d57;--c:#7d8ea3;--sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
@@ -126,17 +124,40 @@ body.v1page header .bar{min-height:44px}
 :root[data-theme=dark] .slide.noimg::after,:root[data-theme=dark] .car.none::after{color:#d8a48e}
 :root[data-theme=dark] .tag{background:#2a2e35;color:#c9c5bd}
 :root[data-theme=dark] .tag.cat{background:#3a2420;color:#ff9d8a}
+:root[data-theme=dark] .pv .tag.cat[style]{background:#17241d!important;color:#6cc196!important}
 :root[data-theme=dark] .desc,:root[data-theme=dark] .cand .d2{color:#d6d3cd}
 :root[data-theme=dark] .addbtn{border-color:#454b54}
 :root[data-theme=dark] .addbtn.empty{color:#ff9d8a;border-color:#6e3a30;background:#221a19}
 :root[data-theme=dark] .hotel{background:#17241d;border-color:#2c4438}
 :root[data-theme=dark] .hotel a{background:#1c1f24;border-color:#3a5a48}
 :root[data-theme=dark] #mapc{background:#1a1d21}
-:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.75)}
-:root[data-theme=dark] .leaflet-container{background:#1a1d21}
-:root[data-theme=dark] .leaflet-bar a{background:#1c1f24;color:#f3f2ee;border-color:#2e333a}
-:root[data-theme=dark] .leaflet-control-attribution{background:rgba(28,31,36,.85)!important;color:#a8a6a0}
-:root[data-theme=dark] .leaflet-control-attribution a{color:#c9c5bd}
+/* ===== 免 Key Google 地圖 + 地點清單 ===== */
+#mapc{position:relative}
+#gmap{width:100%;height:100%;border:0;display:block;background:#e8e4dc}
+#gcap{position:absolute;left:8px;top:8px;z-index:3;max-width:calc(100% - 70px);display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 5px;font-size:12.5px;font-weight:700;box-shadow:0 1px 5px rgba(0,0,0,.18);pointer-events:none}
+#gcap .lb{flex:0 0 auto;color:#fff;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:800}
+#gcap .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toneBtn{position:absolute;right:8px;bottom:26px;z-index:3;display:none;border:1px solid var(--line);background:rgba(28,31,36,.92);color:#f3f2ee;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+:root[data-theme=dark] #toneBtn{display:block}
+:root[data-theme=dark] #mapc:not(.orig) #gmap{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.7)}
+:root[data-theme=dark] #gmap{background:#1a1d21}
+:root[data-theme=dark] #gcap{background:rgba(28,31,36,.94);color:#f3f2ee}
+.plist{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 10px 8px}
+.plist .grp{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.plist .grp:last-child{margin-bottom:0}
+.plist .gl{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--mut);padding-top:7px;width:30px}
+.plist .gp{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.mp{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1.5px solid var(--line);background:#faf8f3;border-radius:999px;padding:4px 10px 4px 4px;font-size:12.5px;color:var(--ink);line-height:1.3;cursor:pointer}
+.mp b{flex:0 0 auto;color:#fff;background:var(--pc);border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:800}
+.mp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.mp.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,#fff);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 30%,transparent);font-weight:700}
+.mp.nog{opacity:.7}
+.plist .empty{font-size:12px;color:var(--mut);padding-top:6px}
+:root[data-theme=dark] .plist{background:#1c1f24}
+:root[data-theme=dark] .mp{background:#23272d;border-color:#343a42}
+:root[data-theme=dark] .mp.on{background:color-mix(in srgb,var(--pc) 26%,#1c1f24)}
+.pv .acts a.gm{background:#2b6fb5;border-color:#2b6fb5;color:#fff}
+@media (min-width:900px){.mgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}.mgrid .plist,.mgrid .pv{margin-top:0}.mgrid .side{display:flex;flex-direction:column;gap:10px}}
 :root[data-theme=dark] .routebtn{background:#2f6fb5}
 :root[data-theme=dark] .sh-h .grab{background:#454b54}
 :root[data-theme=dark] .sh-h .t button{background:#2a2e35;color:#f3f2ee}
@@ -161,8 +182,13 @@ body.v1page header .bar{min-height:44px}
   <section id="listv"></section>
   <section id="mapv" hidden>
     <div class="mtools"><span class="lg"><i style="background:var(--m)"></i>早</span><span class="lg"><i style="background:var(--a)"></i>午</span><span class="lg"><i style="background:var(--e)"></i>晚</span><span class="lg"><i style="background:var(--h)"></i>宿</span><span class="lg"><i style="background:var(--c)"></i>候選</span><span class="sp" style="flex:1"></span><label><input type="checkbox" id="candTg" checked> 顯示候選點</label></div>
-    <div id="mapc"></div>
-    <div class="pv" id="pv"><div class="hint">👆 點地圖上任一標記，這裡會顯示照片與簡介，可直接排進時段或導航。</div></div>
+    <div class="mgrid">
+    <div id="mapc"><iframe id="gmap" title="Google 地圖" loading="eager" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><div id="gcap" hidden></div><button type="button" id="toneBtn">🎨 原色</button></div>
+    <div class="side">
+    <div class="plist" id="plist" aria-label="當天地點清單"></div>
+    <div class="pv" id="pv"><div class="hint">👆 點下方地點清單，地圖會定位到該點，這裡會顯示照片與簡介，可直接排進時段。</div></div>
+    </div>
+    </div>
     <a class="routebtn" id="routeBtn" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟今日多點路線</a>
     <div class="nocoord" id="nocoord"></div>
   </section>
@@ -311,52 +337,95 @@ function parseLoc(v){
 }
 const CATTAG = {'景點':['sun'],'餐廳':['food'],'購物':['shop'],'雨備':['rain'],'親子':['kid']};
 
-// ===== 地圖 =====
-let MAP = null, LAYER = null;
-function pin(text, color){ return window.L.divIcon({className:'pinwrap', html:'<span class="pin" style="background:' + color + '">' + text + '</span>', iconSize:[0,0]}); }
-function renderMap(){
-  const LF = window.L;
-  if (!LF) { $('pv').innerHTML = '<div class="hint">地圖載入中…</div>'; setTimeout(() => { if (view === 'map') renderMap(); }, 400); return; }
-  if (!MAP) {
-    MAP = LF.map('mapc', {zoomControl:true, tap:true});
-    LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(MAP);
-    LAYER = LF.layerGroup().addTo(MAP);
-  }
-  LAYER.clearLayers();
-  const p = plan(day), route = [], all = [], none = [];
+// ===== 地圖（免 Key Google 地圖嵌入）=====
+let GSRC = '', GTONE = (()=>{ try { return localStorage.getItem('kyushu-ui-alt-v2-maptone') === 'orig' ? 'orig' : 'dark'; } catch(e) { return 'dark'; } })();
+function gmapUrl(g){
+  const c = g[0].toFixed(5) + ',' + g[1].toFixed(5);
+  return 'https://maps.google.com/maps?q=' + c + '&hl=zh-TW&z=15&output=embed';
+}
+function mapItems(){
+  const p = plan(day), items = [], none = [];
   for (const [k,,, ab] of SLOTS) p[k].forEach((id, i) => {
-    const x = P(id);
-    if (!x.g) { none.push(x.name); return; }
-    route.push(x.g); all.push(x.g);
-    LF.marker(x.g, {icon:pin(ab + (i+1), COL[k]), zIndexOffset:1000}).on('click', () => { sel = {id, k, i}; renderPv(); }).addTo(LAYER);
+    const x = P(id); if (!x) return;
+    if (!x.g) none.push(x.name);
+    items.push({key:'p:' + id, id, k, i, lb: ab + (i+1), col: COL[k], name: x.name, g: x.g, grp: 'plan'});
   });
   const x9 = info(day);
-  if (x9.hotel && x9.hotel.g) { route.push(x9.hotel.g); all.push(x9.hotel.g); LF.marker(x9.hotel.g, {icon:pin('宿', COL.h), zIndexOffset:900}).on('click', () => { sel = {hotel:true}; renderPv(); }).addTo(LAYER); }
+  if (x9.hotel) { if (!x9.hotel.g) none.push(x9.hotel.name); items.push({key:'h', hotel:true, lb:'宿', col: COL.h, name: x9.hotel.name, g: x9.hotel.g, grp: 'hotel'}); }
   if (showCand) pool(day).forEach(id => {
-    const x = P(id); if (!x || !x.g || where(day, id)) return;
-    all.push(x.g);
-    LF.circleMarker(x.g, {radius:8, color:'#fff', weight:2, fillColor:COL.c, fillOpacity:.95}).on('click', () => { sel = {id}; renderPv(); }).addTo(LAYER);
+    const x = P(id); if (!x || where(day, id)) return;
+    items.push({key:'c:' + id, id, lb: '候選', col: COL.c, name: x.name, g: x.g, grp: 'cand'});
   });
-  if (route.length > 1) LF.polyline(route, {color:'#e15b45', weight:3, dashArray:'6 7', opacity:.8}).addTo(LAYER);
-  setTimeout(() => {
-    MAP.invalidateSize();
-    if (all.length > 1) MAP.fitBounds(all, {padding:[34,34], maxZoom:15}); else if (all.length) MAP.setView(all[0], 14); else MAP.setView([33.4,130.4], 8);
-  }, 60);
+  return {items, none};
+}
+function selKey(){ if (!sel) return null; if (sel.hotel) return 'h'; const w = where(day, sel.id); return (w ? 'p:' : 'c:') + sel.id; }
+function defaultSel(items){
+  const f = items.find(t => t.grp === 'plan') || items.find(t => t.grp === 'hotel');
+  if (!f) return null;
+  return f.hotel ? {hotel:true} : {id:f.id};
+}
+function applyTone(){
+  $('mapc').classList.toggle('orig', GTONE === 'orig');
+  $('toneBtn').textContent = GTONE === 'orig' ? '🌙 暗色' : '🎨 原色';
+}
+function setGmap(it){
+  const f = $('gmap'), cap = $('gcap');
+  if (it && it.g) {
+    const u = gmapUrl(it.g);
+    if (u !== GSRC) { GSRC = u; f.src = u; }
+    cap.hidden = false;
+    cap.innerHTML = '<span class="lb" style="background:' + it.col + '">' + esc(it.lb) + '</span><span class="nm">' + esc(it.name) + '</span>';
+  } else {
+    cap.hidden = !it;
+    if (it) cap.innerHTML = '<span class="lb" style="background:' + it.col + '">' + esc(it.lb) + '</span><span class="nm">' + esc(it.name) + '（未設定座標）</span>';
+  }
+}
+function renderPills(items){
+  const k = selKey();
+  const btn = t => '<button type="button" class="mp' + (t.key === k ? ' on' : '') + (t.g ? '' : ' nog') + '" style="--pc:' + t.col + '" data-mk="' + esc(t.key) + '" aria-pressed="' + (t.key === k) + '"><b>' + esc(t.lb) + '</b><span>' + esc(t.name) + '</span></button>';
+  const grp = (lbl, arr, empty) => arr.length || empty ? '<div class="grp"><span class="gl">' + lbl + '</span><div class="gp">' + (arr.length ? arr.map(btn).join('') : '<span class="empty">' + empty + '</span>') + '</div></div>' : '';
+  $('plist').innerHTML = grp('已排', items.filter(t => t.grp === 'plan'), '今天尚未排入景點')
+    + grp('住宿', items.filter(t => t.grp === 'hotel'), '')
+    + (showCand ? grp('候選', items.filter(t => t.grp === 'cand'), '沒有其他候選點') : '');
+}
+function renderMap(){
+  const {items, none} = mapItems();
+  if (!sel || !items.some(t => t.key === selKey())) sel = defaultSel(items);
+  const route = [];
+  const p = plan(day);
+  for (const [k] of SLOTS) p[k].forEach(id => { const x = P(id); if (x && x.g) route.push(x.g); });
+  const x9 = info(day); if (x9.hotel && x9.hotel.g) route.push(x9.hotel.g);
   const r = $('routeBtn');
   if (route.length) { r.href = 'https://www.google.com/maps/dir/' + route.map(g => g[0].toFixed(5) + ',' + g[1].toFixed(5)).join('/'); r.hidden = false; } else r.hidden = true;
-  $('nocoord').textContent = none.length ? '未設定座標（不在地圖上）：' + none.join('、') : '';
+  $('nocoord').textContent = none.length ? '未設定座標（地圖無法定位）：' + none.join('、') : '';
+  applyTone();
+  setGmap(items.find(t => t.key === selKey()));
+  renderPills(items);
   renderPv();
+}
+function pickKey(key){
+  const {items} = mapItems(); const t = items.find(x => x.key === key); if (!t) return;
+  sel = t.hotel ? {hotel:true} : {id:t.id};
+  setGmap(t); renderPills(items); renderPv();
+  if (innerWidth < 900) { const pv = $('pv'), rc = pv.getBoundingClientRect(), tb = document.querySelector('.tabbar'); const lim = (tb ? tb.getBoundingClientRect().top : innerHeight) - 24; if (rc.top > lim - 60) { const y = pv.getBoundingClientRect().top + scrollY - (document.querySelector('header')?.offsetHeight || 0) - 8; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); } }
+}
+function placeUrl(p){
+  if (!p) return '#';
+  if (p.g) return 'https://www.google.com/maps/search/?api=1&query=' + p.g[0].toFixed(5) + ',' + p.g[1].toFixed(5);
+  if (p.url) return p.url;
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((p.q || p.name) + ' 日本');
 }
 function renderPv(){
   const box = $('pv');
-  if (!sel) { box.innerHTML = '<div class="hint">👆 點地圖上任一標記，這裡會顯示照片與簡介，可直接排進時段或導航。</div>'; return; }
-  if (sel.hotel) { const h = info(day).hotel; box.innerHTML = `<div class="body"><div class="tags"><span class="tag cat" style="background:#e3f1e8;color:#2f7d57">當晚住宿</span></div><h3>🏨 ${esc(h.name)}</h3><div class="acts"><a href="${esc(nav(h))}" target="_blank" rel="noopener">📍 導航</a></div></div>`; return; }
+  if (!sel) { box.innerHTML = '<div class="hint">👆 點下方地點清單，地圖會定位到該點，這裡會顯示照片與簡介。</div>'; return; }
+  if (sel.hotel) { const h = info(day).hotel; box.innerHTML = '<div class="body"><div class="tags"><span class="tag cat" style="background:#e3f1e8;color:#2f7d57">當晚住宿</span></div><h3>🏨 ' + esc(h.name) + '</h3><div class="acts"><a class="gm" href="' + esc(placeUrl(h)) + '" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟此點</a><a href="' + esc(nav(h)) + '" target="_blank" rel="noopener">📍 導航</a></div></div>'; return; }
   const x = P(sel.id); if (!x) { sel = null; return renderPv(); }
   const w = where(day, sel.id);
+  const gm = '<a class="gm" href="' + esc(placeUrl(x)) + '" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟此點</a>';
   let act;
-  if (w) act = `<div class="where" style="color:${COL[w[0]]}">目前排在 ${SL[w[0]][1]} ${SL[w[0]][2]} 第 ${w[1]+1} 張</div><div class="acts"><button class="swap" type="button" data-pv="swap">🔄 換一張</button><button type="button" data-pv="out">移出</button><a href="${esc(nav(x))}" target="_blank" rel="noopener">📍 導航</a></div>`;
-  else act = `<div class="put">${SLOTS.map(s => `<button type="button" data-put="${s[0]}" style="background:${COL[s[0]]}">排進 ${s[1]}${s[2]}</button>`).join('')}</div><div class="acts"><a href="${esc(nav(x))}" target="_blank" rel="noopener">📍 開 Google Maps 導航</a></div>`;
-  box.innerHTML = carousel(x) + `<div class="body">${tagsHtml(x)}<h3>${esc(x.name)}</h3><p class="desc">${esc(x.line)}</p>${metaHtml(x)}${act}</div>`;
+  if (w) act = '<div class="where" style="color:' + COL[w[0]] + '">目前排在 ' + SL[w[0]][1] + ' ' + SL[w[0]][2] + ' 第 ' + (w[1]+1) + ' 張</div><div class="acts">' + gm + '<button class="swap" type="button" data-pv="swap">🔄 換一張</button><button type="button" data-pv="out">移出</button><a href="' + esc(nav(x)) + '" target="_blank" rel="noopener">📍 導航</a></div>';
+  else act = '<div class="put">' + SLOTS.map(s => '<button type="button" data-put="' + s[0] + '" style="background:' + COL[s[0]] + '">排進 ' + s[1] + s[2] + '</button>').join('') + '</div><div class="acts">' + gm + '<a href="' + esc(nav(x)) + '" target="_blank" rel="noopener">📍 導航</a></div>';
+  box.innerHTML = carousel(x) + '<div class="body">' + tagsHtml(x) + '<h3>' + esc(x.name) + '</h3><p class="desc">' + esc(x.line) + '</p>' + metaHtml(x) + act + '</div>';
 }
 
 // ===== 事件 =====
@@ -364,6 +433,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   const nb = t.closest('button[data-nav]');
   if (nb) { const car = nb.closest('[data-car]'), tr = car.querySelector('.track'), n = car.querySelectorAll('.slide').length; const i = Math.min(n-1, Math.max(0, carIndex(car) + (+nb.dataset.nav))); tr.scrollTo({left:i * tr.clientWidth, behavior:'smooth'}); return; }
+  const mb = t.closest('button[data-mk]'); if (mb) return pickKey(mb.dataset.mk);
   const db = t.closest('#days button[data-day]');
   if (db) { day = +db.dataset.day; sel = null; render(); window.scrollTo({top:0}); return; }
   const ab = t.closest('button[data-act]');
@@ -406,6 +476,7 @@ document.addEventListener('scroll', e => {
 document.addEventListener('error', e => { const im = e.target; if (im && im.tagName === 'IMG') { const s = im.closest('.slide'); if (s) s.classList.add('noimg'); else im.remove(); } }, true);
 $('viewBtn').onclick = () => { view = view === 'map' ? 'list' : 'map'; sel = null; render(); window.scrollTo({top:0}); };
 $('candTg').onchange = e => { showCand = e.target.checked; renderMap(); };
+$('toneBtn').onclick = () => { GTONE = GTONE === 'orig' ? 'dark' : 'orig'; try { localStorage.setItem('kyushu-ui-alt-v2-maptone', GTONE); } catch(e) {} applyTone(); };
 $('resetBtn').onclick = () => { if (confirm('把 Day ' + day + ' 重設回預設排法？（只影響這一天）')) { delete S.days[day]; save(); sel = null; render(); toast('Day ' + day + ' 已重設'); } };
 $('shareBtn').onclick = async () => {
   const json = JSON.stringify({v:2, day, days:S.days, custom:S.custom});
