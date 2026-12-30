@@ -553,10 +553,15 @@ function originalIds(d){
   return ids;
 }
 function userCard(id){ return !originalIds(day).has(id); }
+function hideMealNav(p){
+  if (!p) return false;
+  const name = p.name || '';
+  return p.id === 'meal-d2-self' || /早餐自理/.test(name) || /飯店早餐/.test(name) || p.time === '飯店早餐' || /^meal-.+-bf$/.test(p.id || '');
+}
 function card(p, k, i, n, num){
   if (p && p.flight) return flightCard(p, k, i, !userCard(p.id));
   const photo = hasPhoto(p) ? carousel(p) : '';
-  const navLink = (p.maps || p.g || p.url || p.q) ? `<a href="${esc(nav(p))}" target="_blank" rel="noopener">導航</a>` : '';
+  const navLink = (!hideMealNav(p) && (p.maps || p.g || p.url || p.q)) ? `<a href="${esc(nav(p))}" target="_blank" rel="noopener">導航</a>` : '';
   const telLink = p.tel ? `<a href="tel:${esc(p.tel.replace(/[^+\d]/g,''))}">${esc(p.tel)}</a>` : '';
   const locked = !userCard(p.id);
   const swap = (p.id === 'meal-ci116' || !hasPhoto(p)) ? '' : `<button class="swap" type="button" data-act="swap">換一張</button>`;
@@ -879,10 +884,10 @@ function renderPv(){
   const w = where(day, sel.id);
   const gm = '<a class="gm" href="' + esc(placeUrl(x)) + '" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟此點</a>';
   let act;
-  if (w) act = '<div class="where" style="color:' + COL[w[0]] + '">目前排在 ' + SL[w[0]][1] + ' ' + SL[w[0]][2] + ' 第 ' + (w[1]+1) + ' 張</div><div class="acts">' + gm + (hasPhoto(x) ? '<button class="swap" type="button" data-pv="swap">🔄 換一張</button>' : '') + (userCard(x.id) ? '<button type="button" data-pv="out">移出</button>' : '') + '<a href="' + esc(nav(x)) + '" target="_blank" rel="noopener">📍 導航</a></div>';
+  if (w) act = '<div class="where" style="color:' + COL[w[0]] + '">目前排在 ' + SL[w[0]][1] + ' ' + SL[w[0]][2] + ' 第 ' + (w[1]+1) + ' 張</div><div class="acts">' + gm + (hasPhoto(x) ? '<button class="swap" type="button" data-pv="swap">🔄 換一張</button>' : '') + (userCard(x.id) ? '<button type="button" data-pv="out">移出</button>' : '') + (hideMealNav(x) ? '' : '<a href="' + esc(nav(x)) + '" target="_blank" rel="noopener">📍 導航</a>') + '</div>';
   else {
     const slots = isMealPlace(x) ? SLOTS : SLOTS.filter(s => !isMealSlot(s[0]));
-    act = '<div class="put">' + slots.map(s => '<button type="button" data-put="' + s[0] + '" style="background:' + COL[s[0]] + '">排進 ' + s[1] + s[2] + '</button>').join('') + '</div><div class="acts">' + gm + '<a href="' + esc(nav(x)) + '" target="_blank" rel="noopener">📍 導航</a></div>';
+    act = '<div class="put">' + slots.map(s => '<button type="button" data-put="' + s[0] + '" style="background:' + COL[s[0]] + '">排進 ' + s[1] + s[2] + '</button>').join('') + '</div><div class="acts">' + gm + (hideMealNav(x) ? '' : '<a href="' + esc(nav(x)) + '" target="_blank" rel="noopener">📍 導航</a>') + '</div>';
   }
   box.innerHTML = (hasPhoto(x) ? carousel(x) : '') + '<div class="body"><h3>' + esc(x.name) + '</h3><p class="desc">' + esc(x.line) + '</p>' + metaHtml(x) + act + '</div>';
 }
