@@ -250,9 +250,9 @@ header{background:rgba(246,243,236,.86);backdrop-filter:saturate(1.4) blur(14px)
 .hc-img.noimg{display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .hc-img.noimg svg{width:30px;height:30px}
 .hc-head small{display:block;font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.02em}
-.hc-name{display:inline;margin:2px 0 0;font-size:17px;font-weight:700;line-height:1.4;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.hc-name,.hotel a.hc-name{display:inline-block;margin:4px 0 2px;padding:0;border:0;border-radius:0;background:transparent;font-size:17px;font-weight:700;line-height:1.4;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;white-space:normal}
 h3.hc-name{display:block;text-decoration:none}
-.hc-head .ja{font-size:11.5px;color:var(--mut);margin:3px 0 6px}
+.hc-head .ja{display:block;font-size:11.5px;color:var(--mut);margin:3px 0 6px}
 .badge.ok{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:#eef2ea;color:#4f6a48}
 .stopbody .badge.ok{margin-top:8px}
 .hc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin-top:16px}
@@ -310,7 +310,8 @@ h3.hc-name{display:block;text-decoration:none}
 :root[data-theme=dark] .hotel{background:transparent;border:0}
 :root[data-theme=dark] .hcard{background:#1c1c1e;border-color:#2c2c2e}
 :root[data-theme=dark] .hc-img{background:#2c2c2e}
-:root[data-theme=dark] .hc-name,:root[data-theme=dark] .hc-cell b,:root[data-theme=dark] .hc-row{color:#f5f5f7}
+:root[data-theme=dark] .hc-name,:root[data-theme=dark] .hotel a.hc-name,:root[data-theme=dark] .hc-cell b,:root[data-theme=dark] .hc-row{color:#f5f5f7}
+:root[data-theme=dark] .hotel a.hc-name{background:transparent;border:0}
 :root[data-theme=dark] .hc-head small,:root[data-theme=dark] .hc-cell small{color:#ff9f87}
 :root[data-theme=dark] .badge.ok{background:#1b3022;color:#8fd19e}
 :root[data-theme=dark] .hc-tip,:root[data-theme=dark] .hc-park-row p{color:#d1d1d6}
