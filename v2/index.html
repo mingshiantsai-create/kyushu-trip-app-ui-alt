@@ -254,6 +254,7 @@ header{background:rgba(246,243,236,.86);backdrop-filter:saturate(1.4) blur(14px)
 .route-step .hotel{margin-left:0}
 .hcard{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin:0}
 .hc-top{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}
+.hc-top.no-photo{grid-template-columns:minmax(0,1fr)}
 .hc-img{width:116px;height:116px;object-fit:cover;border-radius:14px;display:block;background:#efebe2}
 .hc-img.noimg{display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .hc-img.noimg svg{width:30px;height:30px}
@@ -406,7 +407,6 @@ const COL = {bf:'#c9842a',m:'#ef7d32',lu:'#c45c26',a:'#e15b45',di:'#8b3a4a',e:'#
 const isMealSlot = k => MEAL_KEYS.includes(k);
 const isMealPlace = p => p && (p.cat === '餐廳' || p.cat === '美食');
 const TAGS = [['all','全部'],['sun','☀️晴天'],['rain','🌧️雨備'],['kid','🧒親子'],['shop','🛍️逛街'],['food','🍜餐廳']];
-const TAGLBL = {sun:'☀️晴天',rain:'🌧️雨備',kid:'🧒親子',shop:'🛍️逛街',food:'🍜餐廳'};
 const ROOT = '../';
 const asset = s => { s = String(s == null ? '' : s); return (!s || /^(https?:|data:|\/|\.\.\/)/.test(s)) ? s : ROOT + s; };
 const $ = id => document.getElementById(id);
@@ -469,23 +469,65 @@ function nav(p){
 }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); }
 
+function photoSrcs(p){
+  return (p && p.imgs || []).filter(s => s && !/(^|\/)icon-[^/]+$/i.test(String(s)));
+}
+function hasPhoto(p){ return !!(p && !p.noimg && photoSrcs(p).length); }
+function clockTime(t){ return !!(t && /\d{1,2}:\d{2}/.test(String(t))); }
 function carousel(p){
-  const srcs = p.imgs || [];
-  if (!srcs.length) return '<div class="car none" data-n="' + esc(p.name) + '"></div>';
+  const srcs = photoSrcs(p);
+  if (!srcs.length) return '';
   const multi = srcs.length > 1;
   return `<div class="car${multi ? ' multi' : ''}" data-car>
-    <div class="track">${srcs.map((s,i) => `<div class="slide${/\/icon-/.test(s) ? ' icon' : ''}" data-n="${esc(p.name)}"><img src="${esc(asset(s))}" alt="${esc(p.name)}${multi ? ' ' + (i+1) : ''}" loading="lazy" decoding="async"></div>`).join('')}</div>
+    <div class="track">${srcs.map((s,i) => `<div class="slide" data-n="${esc(p.name)}"><img src="${esc(asset(s))}" alt="${esc(p.name)}${multi ? ' ' + (i+1) : ''}" loading="lazy" decoding="async"></div>`).join('')}</div>
     ${p.cap ? `<span class="cap">${esc(p.cap)}</span>` : ''}
     ${multi ? `<span class="pg">1/${srcs.length}</span><button class="nav prev" type="button" data-nav="-1" aria-label="上一張" disabled>‹</button><button class="nav next" type="button" data-nav="1" aria-label="下一張">›</button><div class="dots">${srcs.map((_,i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
   </div>`;
 }
-function tagsHtml(p){ return '<div class="tags"><span class="tag cat">' + esc(p.cat || '景點') + '</span>' + (p.tags || []).map(t => '<span class="tag">' + TAGLBL[t] + '</span>').join('') + '</div>'; }
 function metaHtml(p){
   const bits = [];
-  if (p.time && p.id !== 'd2-pickup') bits.push(esc(p.time));
   (p.links || []).slice(0, 2).forEach(l => bits.push('<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>'));
   if (!p.nometa && !p.g && !p.url) bits.push('未設定座標');
   return bits.length ? '<div class="meta">' + bits.join('・') + '</div>' : '';
+}
+function hideBrokenPhoto(im){
+  if (!im || im.tagName !== 'IMG') return;
+  const slide = im.closest('.slide');
+  if (slide) {
+    const car = slide.closest('.car');
+    slide.remove();
+    if (!car) return;
+    const slides = [...car.querySelectorAll('.slide')];
+    if (!slides.length) {
+      const host = car.closest('.card, .pv');
+      car.remove();
+      if (host && host.classList.contains('card')) host.querySelectorAll('.swap, [data-act="swap"]').forEach(el => el.remove());
+      return;
+    }
+    const n = slides.length;
+    const pg = car.querySelector('.pg'); if (pg) pg.textContent = '1/' + n;
+    const dots = car.querySelector('.dots');
+    if (dots) dots.innerHTML = slides.map((_,i) => '<i class="' + (i ? '' : 'on') + '"></i>').join('');
+    if (n < 2) {
+      car.classList.remove('multi');
+      car.querySelectorAll('.nav, .dots, .pg').forEach(el => el.remove());
+    }
+    return;
+  }
+  if (im.classList.contains('hc-img')) {
+    const top = im.closest('.hc-top');
+    im.remove();
+    if (top) top.classList.add('no-photo');
+    return;
+  }
+  const th = im.closest('.th');
+  if (th) { th.remove(); return; }
+  im.remove();
+}
+function sweepBrokenPhotos(root){
+  (root || document).querySelectorAll('img').forEach(im => {
+    if (im.complete && im.naturalWidth === 0 && im.getAttribute('src')) hideBrokenPhoto(im);
+  });
 }
 function paintIcons(){
   try { if (globalThis.lucide && lucide.createIcons) lucide.createIcons({attrs:{width:18,height:18}}); } catch (e) {}
@@ -513,17 +555,19 @@ function originalIds(d){
 function userCard(id){ return !originalIds(day).has(id); }
 function card(p, k, i, n, num){
   if (p && p.flight) return flightCard(p, k, i, !userCard(p.id));
-  const photo = p.noimg ? '' : carousel(p);
+  const photo = hasPhoto(p) ? carousel(p) : '';
   const navLink = (p.maps || p.g || p.url || p.q) ? `<a href="${esc(nav(p))}" target="_blank" rel="noopener">導航</a>` : '';
   const telLink = p.tel ? `<a href="tel:${esc(p.tel.replace(/[^+\d]/g,''))}">${esc(p.tel)}</a>` : '';
   const locked = !userCard(p.id);
-  const swap = p.id === 'meal-ci116' ? '' : `<button class="swap" type="button" data-act="swap">換一張</button>`;
+  const swap = (p.id === 'meal-ci116' || !hasPhoto(p)) ? '' : `<button class="swap" type="button" data-act="swap">換一張</button>`;
   const move = locked ? '' : `<button type="button" data-act="up" title="上移（最上方時移到上一時段）" aria-label="上移">↑</button><button type="button" data-act="down" title="下移（最下方時移到下一時段）" aria-label="下移">↓</button>`;
   const rm = locked ? '' : `<button class="x" type="button" data-act="rm" aria-label="移除">✕</button>`;
   const rent = (p.car || p.pickup || p.addr) ? `<div class="rent">${p.car ? '<div>車型：' + esc(p.car) + '</div>' : ''}${p.pickup ? '<div>取車：' + esc(p.pickup) + '</div>' : ''}${p.dropoff ? '<div>還車：' + esc(p.dropoff) + '</div>' : ''}${p.hours ? '<div>營業：' + esc(p.hours) + '</div>' : ''}${p.tel ? '<div>電話：<a href="tel:' + esc(p.tel.replace(/[^+\d]/g,'')) + '">' + esc(p.tel) + '</a></div>' : ''}${p.addr ? '<div>地址：' + esc(p.addr) + '</div>' : ''}${p.cancel ? '<div>取消：' + esc(p.cancel) + '</div>' : ''}</div>` : '';
   const ok = p.confirmed ? '<span class="badge ok">已確認</span>' : '';
-  return `<article class="card stop${p.noimg ? ' noimg' : ''}" data-slot="${k}" data-i="${i}">${photo}<div class="body stopbody"><small>${String(num || (i+1)).padStart(2,'0')} · ${esc(p.cat || SL[k][2])}</small>${tagsHtml(p)}${p.time ? `<div class="when">${esc(p.time)}</div>` : ''}<h3>${esc(p.name)}</h3>${ok}${p.line ? `<p class="desc guide">${esc(p.line)}</p>` : ''}${rent}${p.note ? `<p class="note">備註：${esc(p.note)}</p>` : ''}${metaHtml(p)}
-  <div class="acts">${swap}${move}${telLink}${navLink}${rm}</div></div></article>`;
+  const when = clockTime(p.time) ? `<div class="when">${esc(p.time)}</div>` : '';
+  const acts = `${swap}${move}${telLink}${navLink}${rm}`;
+  return `<article class="card stop${photo ? '' : ' noimg'}" data-slot="${k}" data-i="${i}">${photo}<div class="body stopbody">${when}<h3>${esc(p.name)}</h3>${ok}${p.line ? `<p class="desc guide">${esc(p.line)}</p>` : ''}${rent}${p.note ? `<p class="note">備註：${esc(p.note)}</p>` : ''}${metaHtml(p)}
+  ${acts ? `<div class="acts">${acts}</div>` : ''}</div></article>`;
 }
 
 function renderDays(){
@@ -575,7 +619,7 @@ function hotelBlock(){
 }
 function d1TransportHtml(){
   const mrt = P('d1-mrt'), cin = P('d1-checkin'), fly = P('d1-ci116');
-  const photo = cin.imgs && cin.imgs.length ? carousel(cin) : '';
+  const photo = hasPhoto(cin) ? carousel(cin) : '';
   return '<section class="slot route-step"><div class="route-heading"><span class="route-time">交通</span><span class="route-type">3 項</span></div></section>'
     + '<section class="slot route-step"><div class="route-heading timed"><span class="route-clock">13:30</span><span class="route-time">' + esc(mrt.name) + '</span></div></section>'
     + '<section class="slot route-step"><div class="route-heading timed"><span class="route-clock">14:00</span><span class="route-time">' + esc(cin.name) + '</span></div>'
@@ -585,12 +629,13 @@ function d1TransportHtml(){
 }
 function hotelHtml(){
   const x = info(day);
-  if (x.ret) return '<div class="hotel"><article class="hcard"><div class="hc-top"><div class="hc-img noimg"><i data-lucide="plane"></i></div><div class="hc-head"><small>D' + x.d + ' · ' + esc(x.date) + '（' + esc(x.wd) + '）返程</small><h3 class="hc-name">' + esc(x.ret) + '</h3></div></div><div class="hc-foot"><a href="' + esc(nav(D.places['h9-0'] || {name:'福岡空港 国際線旅客ターミナル'})) + '" target="_blank" rel="noopener"><i data-lucide="map-pin"></i>導航</a></div></article></div>';
+  if (x.ret) return '<div class="hotel"><article class="hcard"><div class="hc-top no-photo"><div class="hc-head"><small>D' + x.d + ' · ' + esc(x.date) + '（' + esc(x.wd) + '）返程</small><h3 class="hc-name">' + esc(x.ret) + '</h3></div></div><div class="hc-foot"><a href="' + esc(nav(D.places['h9-0'] || {name:'福岡空港 国際線旅客ターミナル'})) + '" target="_blank" rel="noopener"><i data-lucide="map-pin"></i>導航</a></div></article></div>';
   const h = hotelForDay(day);
   if (!h) return '';
   const night = h.dn.length > 1 ? ' · 第 ' + (h.dn.indexOf(day) + 1) + ' 晚' : '';
   const tel = h.tel ? '<a class="act tel" href="tel:' + esc(h.tel.replace(/[^+\d]/g, '')) + '"><i data-lucide="phone"></i>' + esc(h.tel) + '</a>' : '';
-  return '<div class="hotel"><article class="hcard"><div class="hc-top"><img class="hc-img" src="../assets/' + h.img + '" alt="' + esc(h.n) + '" loading="lazy"><div class="hc-head"><small>D' + day + ' | ' + esc(x.date) + '（' + esc(x.wd) + '）住宿' + night + '</small><a class="hc-name" href="' + esc(h.url) + '" target="_blank" rel="noopener">' + esc(h.n) + '</a><div class="ja">' + esc(h.ja) + '</div><span class="badge ok">已確認</span></div></div><div class="hc-grid">' + hcell('waves','大浴場',h.bath) + hcell('coffee','早餐',h.bf) + hcell('utensils','晚餐',h.dn2) + hcell('log-out','Check-out',[h.co,'']) + '</div><div class="hc-row"><span>Check-in：' + esc(h.ci) + '</span><span class="cancel-hl">⏰ 取消：' + esc(h.cancel) + '</span></div><p class="hc-tip">' + esc(h.tip) + '</p>' + (h.note ? '<p class="resnote">' + esc(h.note) + '</p>' : '') + hotelPark(h) + '<div class="hc-foot"><a class="linkout" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((h.ja ? h.ja + ' ' : '') + h.addr) + '" target="_blank" rel="noopener"><i data-lucide="map-pin"></i>' + esc(h.addr) + '</a>' + tel + '<span>照片：<a href="' + esc(h.url) + '" target="_blank" rel="noopener">' + esc(h.src) + '</a></span></div></article></div>';
+  const hotelImg = h.img ? '<img class="hc-img" src="../assets/' + h.img + '" alt="' + esc(h.n) + '" loading="lazy">' : '';
+  return '<div class="hotel"><article class="hcard"><div class="hc-top' + (hotelImg ? '' : ' no-photo') + '">' + hotelImg + '<div class="hc-head"><small>D' + day + ' | ' + esc(x.date) + '（' + esc(x.wd) + '）住宿' + night + '</small><a class="hc-name" href="' + esc(h.url) + '" target="_blank" rel="noopener">' + esc(h.n) + '</a><div class="ja">' + esc(h.ja) + '</div><span class="badge ok">已確認</span></div></div><div class="hc-grid">' + hcell('waves','大浴場',h.bath) + hcell('coffee','早餐',h.bf) + hcell('utensils','晚餐',h.dn2) + hcell('log-out','Check-out',[h.co,'']) + '</div><div class="hc-row"><span>Check-in：' + esc(h.ci) + '</span><span class="cancel-hl">⏰ 取消：' + esc(h.cancel) + '</span></div><p class="hc-tip">' + esc(h.tip) + '</p>' + (h.note ? '<p class="resnote">' + esc(h.note) + '</p>' : '') + hotelPark(h) + '<div class="hc-foot"><a class="linkout" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((h.ja ? h.ja + ' ' : '') + h.addr) + '" target="_blank" rel="noopener"><i data-lucide="map-pin"></i>' + esc(h.addr) + '</a>' + tel + '<span>照片：<a href="' + esc(h.url) + '" target="_blank" rel="noopener">' + esc(h.src) + '</a></span></div></article></div>';
 }
 function d2TransportHtml(){
   const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('3 Chome-7-10 Higashinaka, Hakata Ward, Fukuoka 812-0892');
@@ -650,6 +695,8 @@ function render(){
   $('sum').hidden = view === 'map';
   if (view === 'list') renderList(); else renderMap();
   paintIcons();
+  sweepBrokenPhotos($('listv'));
+  sweepBrokenPhotos($('mapv'));
 }
 
 // ===== 候選抽換面板 =====
@@ -675,8 +722,9 @@ function renderSheet(){
     <label>Google Maps 連結或座標（選填，例：33.5902,130.4207）<input name="loc" placeholder="https://maps.app.goo.gl/… 或 緯度,經度"></label>
     <button type="submit">加入並放進 ${s[1]} ${s[2]}</button></form></details>`;
   h += ids.map(id => {
-    const x = P(id), w = where(day, id), src = (x.imgs || [])[0];
-    return `<button class="cand" type="button" data-pick="${esc(id)}"><span class="th${src && /\/icon-/.test(src) ? ' icon' : ''}">${src ? `<img src="${esc(asset(src))}" alt="" loading="lazy">` : '📍'}</span><span class="ct"><b>${esc(x.name)}${w ? `<span class="in" style="background:${COL[w[0]]}">已排 ${SL[w[0]][3]}${w[1]+1}</span>` : ''}</b>${tagsHtml(x)}<span class="d2">${esc(x.line)}</span></span></button>`;
+    const x = P(id), w = where(day, id);
+    const thumb = hasPhoto(x) ? `<span class="th"><img src="${esc(asset(photoSrcs(x)[0]))}" alt="" loading="lazy"></span>` : '';
+    return `<button class="cand" type="button" data-pick="${esc(id)}">${thumb}<span class="ct"><b>${esc(x.name)}${w ? `<span class="in" style="background:${COL[w[0]]}">已排 ${SL[w[0]][3]}${w[1]+1}</span>` : ''}</b><span class="d2">${esc(x.line)}</span></span></button>`;
   }).join('') || `<p style="color:var(--mut);font-size:13px">${meal ? '這天還沒有餐廳候選，可用上方自訂餐廳新增。' : '這個篩選沒有候選，換個標籤看看。'}</p>`;
   $('shB').innerHTML = h;
 }
@@ -814,7 +862,7 @@ function pickRouteStop(i){
   const f = $('gmap'); const u = gmapUrl(t.g); if (u !== GSRC) { GSRC = u; f.src = u; }
   const cap = $('gcap'); cap.hidden = false; cap.innerHTML = '<span class="lb" style="background:' + t.col + '">' + esc(t.lb) + '</span><span class="nm">' + esc(t.name) + '</span>';
   renderPills(mapItems().items);
-  $('pv').innerHTML = '<div class="body"><div class="tags"><span class="tag cat">路線起點</span></div><h3>' + esc(t.name) + '</h3><div class="acts"><a class="gm" href="https://www.google.com/maps/search/?api=1&query=' + gk(t.g) + '" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟此點</a></div></div>';
+  $('pv').innerHTML = '<div class="body"><h3>' + esc(t.name) + '</h3><div class="acts"><a class="gm" href="https://www.google.com/maps/search/?api=1&query=' + gk(t.g) + '" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟此點</a></div></div>';
 }
 function showRoute(){ MMODE = 'route'; RSEL = null; renderMap(); }
 function placeUrl(p){
@@ -826,17 +874,17 @@ function placeUrl(p){
 function renderPv(){
   const box = $('pv');
   if (!sel) { box.innerHTML = '<div class="hint">👆 點下方地點清單，地圖會定位到該點，這裡會顯示照片與簡介。</div>'; return; }
-  if (sel.hotel) { const h = info(day).hotel; box.innerHTML = '<div class="body"><div class="tags"><span class="tag cat" style="background:#e3f1e8;color:#2f7d57">當晚住宿</span></div><h3>🏨 ' + esc(h.name) + '</h3><div class="acts"><a class="gm" href="' + esc(placeUrl(h)) + '" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟此點</a><a href="' + esc(nav(h)) + '" target="_blank" rel="noopener">📍 導航</a></div></div>'; return; }
+  if (sel.hotel) { const h = info(day).hotel; box.innerHTML = '<div class="body"><h3>🏨 ' + esc(h.name) + '</h3><div class="acts"><a class="gm" href="' + esc(placeUrl(h)) + '" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟此點</a><a href="' + esc(nav(h)) + '" target="_blank" rel="noopener">📍 導航</a></div></div>'; return; }
   const x = P(sel.id); if (!x) { sel = null; return renderPv(); }
   const w = where(day, sel.id);
   const gm = '<a class="gm" href="' + esc(placeUrl(x)) + '" target="_blank" rel="noopener">🗺️ 在 Google Maps 開啟此點</a>';
   let act;
-  if (w) act = '<div class="where" style="color:' + COL[w[0]] + '">目前排在 ' + SL[w[0]][1] + ' ' + SL[w[0]][2] + ' 第 ' + (w[1]+1) + ' 張</div><div class="acts">' + gm + '<button class="swap" type="button" data-pv="swap">🔄 換一張</button>' + (userCard(x.id) ? '<button type="button" data-pv="out">移出</button>' : '') + '<a href="' + esc(nav(x)) + '" target="_blank" rel="noopener">📍 導航</a></div>';
+  if (w) act = '<div class="where" style="color:' + COL[w[0]] + '">目前排在 ' + SL[w[0]][1] + ' ' + SL[w[0]][2] + ' 第 ' + (w[1]+1) + ' 張</div><div class="acts">' + gm + (hasPhoto(x) ? '<button class="swap" type="button" data-pv="swap">🔄 換一張</button>' : '') + (userCard(x.id) ? '<button type="button" data-pv="out">移出</button>' : '') + '<a href="' + esc(nav(x)) + '" target="_blank" rel="noopener">📍 導航</a></div>';
   else {
     const slots = isMealPlace(x) ? SLOTS : SLOTS.filter(s => !isMealSlot(s[0]));
     act = '<div class="put">' + slots.map(s => '<button type="button" data-put="' + s[0] + '" style="background:' + COL[s[0]] + '">排進 ' + s[1] + s[2] + '</button>').join('') + '</div><div class="acts">' + gm + '<a href="' + esc(nav(x)) + '" target="_blank" rel="noopener">📍 導航</a></div>';
   }
-  box.innerHTML = carousel(x) + '<div class="body">' + tagsHtml(x) + '<h3>' + esc(x.name) + '</h3><p class="desc">' + esc(x.line) + '</p>' + metaHtml(x) + act + '</div>';
+  box.innerHTML = (hasPhoto(x) ? carousel(x) : '') + '<div class="body"><h3>' + esc(x.name) + '</h3><p class="desc">' + esc(x.line) + '</p>' + metaHtml(x) + act + '</div>';
 }
 
 // ===== 事件 =====
@@ -887,7 +935,7 @@ document.addEventListener('scroll', e => {
   car.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
   const pv = car.querySelector('.nav.prev'), nx = car.querySelector('.nav.next'); if (pv) pv.disabled = i === 0; if (nx) nx.disabled = i === n-1;
 }, true);
-document.addEventListener('error', e => { const im = e.target; if (im && im.tagName === 'IMG') { const s = im.closest('.slide'); if (s) s.classList.add('noimg'); else im.remove(); } }, true);
+document.addEventListener('error', e => { hideBrokenPhoto(e.target); }, true);
 $('viewBtn').onclick = () => { view = view === 'map' ? 'list' : 'map'; sel = null; render(); window.scrollTo({top:0}); };
 $('candTg').onchange = e => { showCand = e.target.checked; renderMap(); };
 $('toneBtn').onclick = () => { GTONE = GTONE === 'orig' ? 'dark' : 'orig'; try { localStorage.setItem('kyushu-ui-alt-v2folder-maptone', GTONE); } catch(e) {} applyTone(); };
