@@ -221,8 +221,15 @@ header{background:rgba(246,243,236,.86);backdrop-filter:saturate(1.4) blur(14px)
 .route-step:last-child:before{bottom:auto;height:14px}
 .route-heading{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 9px;font-weight:700}
 .route-heading:before{content:'';position:absolute;left:-26px;width:13px;height:13px;border:3px solid var(--primary);background:#fff;border-radius:50%;box-sizing:border-box}
+.route-heading.timed{flex-wrap:nowrap;align-items:flex-start}
+.route-heading.timed:before{top:4px}
+.route-heading.timed .route-time{flex:1;min-width:0;line-height:1.35}
 .route-time{font-size:15px;color:var(--ink)}
+.route-clock{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);flex:0 0 auto;line-height:1.35}
 .route-type{padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:12px}
+.tr-card .stopbody{padding-top:14px}
+.tr-card .acts{margin-top:10px}
+.tr-card h3{margin:0}
 .slot-bf .route-type,.slot-lu .route-type,.slot-di .route-type{background:var(--accent-soft);color:var(--accent)}
 .when{display:inline-flex;align-items:center;margin:8px 0 0;padding:3px 9px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 .note{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fbf1dc;color:#9a6a12;font-size:13.5px;font-weight:700;line-height:1.5}
@@ -305,6 +312,7 @@ h3.hc-name{display:block;text-decoration:none}
 :root[data-theme=dark] .route-heading:before{background:#000;border-color:#f5f5f7}
 :root[data-theme=dark] .route-step:before{border-color:#3a3a3c}
 :root[data-theme=dark] .route-type{background:#2c2c2e;color:#f5f5f7}
+:root[data-theme=dark] .route-clock{color:#f5f5f7}
 :root[data-theme=dark] .slot-bf .route-type,:root[data-theme=dark] .slot-lu .route-type,:root[data-theme=dark] .slot-di .route-type{background:#3a2420;color:#ff9f87}
 :root[data-theme=dark] .addbtn,:root[data-theme=dark] .addbtn.empty{color:#98989f;border-color:#3a3a3c;background:transparent}
 :root[data-theme=dark] .hotel{background:transparent;border:0}
@@ -436,7 +444,8 @@ function plan(d){
   }
   if (d === 2) {
     out.bf = ['meal-d2-self'];
-    out.m = ['d2-pickup'].concat((out.m || []).filter(id => id !== 'd2-pickup'));
+    out.m = (out.m || []).filter(id => id !== 'd2-pickup' && id !== 'd2-taxi');
+    if (!out.m.length) out.m = ['h2-0'];
   }
   if (d === 9 && saved && !SLOT_KEYS.some(k => out[k].includes('d9-ci111'))) out.m = out.m.concat(['d9-ci111']);
   return out;
@@ -552,6 +561,16 @@ function hotelHtml(){
   const tel = h.tel ? '<a class="act tel" href="tel:' + esc(h.tel.replace(/[^+\d]/g, '')) + '"><i data-lucide="phone"></i>' + esc(h.tel) + '</a>' : '';
   return '<div class="hotel"><article class="hcard"><div class="hc-top"><img class="hc-img" src="../assets/' + h.img + '" alt="' + esc(h.n) + '" loading="lazy"><div class="hc-head"><small>D' + day + ' | ' + esc(x.date) + '（' + esc(x.wd) + '）住宿' + night + '</small><a class="hc-name" href="' + esc(h.url) + '" target="_blank" rel="noopener">' + esc(h.n) + '</a><div class="ja">' + esc(h.ja) + '</div><span class="badge ok">已確認</span></div></div><div class="hc-grid">' + hcell('waves','大浴場',h.bath) + hcell('coffee','早餐',h.bf) + hcell('utensils','晚餐',h.dn2) + hcell('log-out','Check-out',[h.co,'']) + '</div><div class="hc-row"><span>Check-in：' + esc(h.ci) + '</span><span>取消：' + esc(h.cancel) + '</span></div><p class="hc-tip">' + esc(h.tip) + '</p>' + (h.note ? '<p class="resnote">' + esc(h.note) + '</p>' : '') + hotelPark(h) + '<div class="hc-foot"><a class="linkout" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((h.ja ? h.ja + ' ' : '') + h.addr) + '" target="_blank" rel="noopener"><i data-lucide="map-pin"></i>' + esc(h.addr) + '</a>' + tel + '<span>照片：<a href="' + esc(h.url) + '" target="_blank" rel="noopener">' + esc(h.src) + '</a></span></div></article></div>';
 }
+function d2TransportHtml(){
+  const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('3 Chome-7-10 Higashinaka, Hakata Ward, Fukuoka 812-0892');
+  const nav = '<div class="acts"><a href="' + esc(maps) + '" target="_blank" rel="noopener">導航</a></div>';
+  const tel = '<a href="tel:+81926277010">+81-92-627-7010</a>';
+  return '<section class="slot route-step"><div class="route-heading"><span class="route-time">交通</span><span class="route-type">2 項</span></div></section>'
+    + '<section class="slot route-step"><div class="route-heading timed"><span class="route-clock">9:00</span><span class="route-time">搭計程車到取車點（3 Chome-7-10 Higashinaka, Hakata Ward, Fukuoka 812-0892）</span></div>'
+    + '<article class="card stop noimg tr-card"><div class="body stopbody">' + nav + '</div></article></section>'
+    + '<section class="slot route-step"><div class="route-heading timed"><span class="route-clock">10:00</span><span class="route-time">取車（HM RENT A CAR 福岡空港国際線店）</span></div>'
+    + '<article class="card stop noimg tr-card"><div class="body stopbody"><span class="badge ok">已確認</span><div class="rent"><div>還車：1/24 09:30（同一門市）</div><div>取消：2027/1/10 10:00 前可免費取消</div></div><div class="acts">' + tel + '<a href="' + esc(maps) + '" target="_blank" rel="noopener">導航</a></div></div></article></section>';
+}
 function renderList(){
   const p = plan(day);
   let h = '<div class="timeline">', n = 0;
@@ -568,6 +587,13 @@ function renderList(){
   }
   for (const [k, ic, lbl] of SLOTS) {
     const meal = isMealSlot(k);
+    if (day === 2 && k === 'bf') {
+      const bf = P('meal-d2-self');
+      h += '<section class="slot slot-bf route-step"><div class="route-heading"><span class="route-time">早餐</span></div>';
+      h += '<article class="card stop noimg"><div class="body stopbody"><h3>' + esc(bf.name) + '</h3><p class="desc guide">' + esc(bf.line) + '</p></div></article></section>';
+      h += d2TransportHtml();
+      continue;
+    }
     h += `<section class="slot slot-${k} route-step"><div class="route-heading"><span class="route-time">${lbl}</span><span class="route-type">${p[k].length ? p[k].length + (meal ? ' 餐' : ' 站') : '尚未安排'}</span></div>`;
     p[k].forEach((id, i) => { n += 1; h += card(P(id), k, i, p[k].length, n); });
     if (!(day === 2 && k === 'bf')) h += p[k].length ? `<button class="addbtn" type="button" data-add="${k}">＋ 自選景點・新增此區</button>` : `<button class="addbtn empty" type="button" data-add="${k}">${meal ? '＋ 自選餐廳' : '＋ 自選景點'}</button>`;
