@@ -467,7 +467,7 @@ function carousel(p){
 function tagsHtml(p){ return '<div class="tags"><span class="tag cat">' + esc(p.cat || '景點') + '</span>' + (p.tags || []).map(t => '<span class="tag">' + TAGLBL[t] + '</span>').join('') + '</div>'; }
 function metaHtml(p){
   const bits = [];
-  if (p.time) bits.push(esc(p.time));
+  if (p.time && p.id !== 'd2-pickup') bits.push(esc(p.time));
   (p.links || []).slice(0, 2).forEach(l => bits.push('<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>'));
   if (!p.nometa && !p.g && !p.url) bits.push('未設定座標');
   return bits.length ? '<div class="meta">' + bits.join('・') + '</div>' : '';
