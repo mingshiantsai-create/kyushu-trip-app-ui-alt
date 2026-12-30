@@ -626,7 +626,7 @@ function renderList(){
       h += d2TransportHtml();
       continue;
     }
-    h += `<section class="slot slot-${k} route-step"><div class="route-heading"><span class="route-time">${lbl}</span><span class="route-type">${p[k].length ? p[k].length + (meal ? ' 餐' : ' 站') : '尚未安排'}</span></div>`;
+    h += `<section class="slot slot-${k} route-step"><div class="route-heading"><span class="route-time">${lbl}</span>${meal ? '' : `<span class="route-type">${p[k].length ? p[k].length + ' 站' : '尚未安排'}</span>`}</div>`;
     p[k].forEach((id, i) => { n += 1; h += card(P(id), k, i, p[k].length, n); });
     if (!(day === 2 && k === 'bf')) h += p[k].length ? `<button class="addbtn" type="button" data-add="${k}">＋ 自選景點・新增此區</button>` : `<button class="addbtn empty" type="button" data-add="${k}">${meal ? '＋ 自選餐廳' : '＋ 自選景點'}</button>`;
     h += '</section>';
