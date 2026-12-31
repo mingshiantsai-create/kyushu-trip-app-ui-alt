@@ -59,7 +59,7 @@ header{position:sticky;top:0;z-index:1000;background:rgba(246,243,236,.96);backd
 .parking{margin:12px 0;font-size:14px;line-height:1.65}
 .parkrow{border-top:1px solid var(--line);padding:8px 0;margin-top:6px}
 .parkrow a{display:inline-block;padding:6px 10px;border:1px solid currentColor;border-radius:10px;color:inherit;font-weight:600;text-decoration:none;margin-bottom:4px}
-.stop .acts .x{margin-left:auto;min-width:66px;white-space:nowrap}
+.stop .acts .x{margin-left:auto;width:32px;min-width:32px;height:32px;padding:0;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .addbtn{width:auto;display:inline-flex;align-items:center;border:1px solid #d9d2c3;background:transparent;border-radius:999px;padding:3px 9px;font-size:11.5px;color:var(--mut);font-weight:600}
 .addbtn.empty{padding:3px 9px;font-size:11.5px;color:var(--mut);border-color:#d9d2c3;background:transparent}
 .hotel{margin-top:18px;display:flex;align-items:center;gap:8px;background:#eaf4ee;border:1px solid #cfe5d7;border-radius:14px;padding:10px 12px;font-size:13.5px}
@@ -645,7 +645,7 @@ function card(p, k, i, n, num){
   const telLink = p.tel ? `<a href="tel:${esc(p.tel.replace(/[^+\d]/g,''))}">${esc(p.tel)}</a>` : '';
 
   const swap = (p.id === 'meal-ci116' || !hasPhoto(p)) ? '' : `<button class="swap" type="button" data-act="swap">換一張</button>`;
-  const rm = '<button class="x" type="button" data-act="rm">×刪除</button>';
+  const rm = '<button class="x" type="button" data-act="rm" aria-label="刪除" title="刪除">×</button>';
   const rent = (p.car || p.pickup || p.addr) ? `<div class="rent">${p.car ? '<div>車型：' + esc(p.car) + '</div>' : ''}${p.pickup ? '<div>取車：' + esc(p.pickup) + '</div>' : ''}${p.dropoff ? '<div>還車：' + esc(p.dropoff) + '</div>' : ''}${p.hours ? '<div>營業：' + esc(p.hours) + '</div>' : ''}${p.tel ? '<div>電話：<a href="tel:' + esc(p.tel.replace(/[^+\d]/g,'')) + '">' + esc(p.tel) + '</a></div>' : ''}${p.addr ? '<div>地址：' + esc(p.addr) + '</div>' : ''}${p.cancel ? '<div>取消：' + esc(p.cancel) + '</div>' : ''}</div>` : '';
   const ok = p.confirmed ? '<span class="badge ok">已確認</span>' : '';
   const when = clockTime(p.time) ? `<div class="when">${esc(p.time)}</div>` : '';
